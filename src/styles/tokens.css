@@ -1,0 +1,114 @@
+/* Design tokens — richardalmonte.me (v1)
+   Source of truth for colors, spacing, radius, and typography.
+   Derived from the bio page theme "Midnight Indigo". Dark-only for v1. */
+
+:root {
+  /* Color tokens (CSS custom properties on :root) */
+  --bg: #050814;
+  --bg-glow: radial-gradient(circle at 50% 0%, #1e1b4b 0%, #090d1e 55%, #050814 100%);
+  --surface: rgba(15, 23, 42, 0.72);
+  --surface-hover: rgba(30, 41, 59, 0.85);
+  --border: rgba(99, 102, 241, 0.28);
+  --text: #f8fafc;
+  --muted: #94a3b8;
+  --accent: #6366f1;
+  --accent-bright: #818cf8;
+  /* Darker accent for solid buttons: white text on --accent is 4.47:1, this is above 4.5:1 */
+  --accent-solid: #4f52e6;
+  --live: #34d399;
+  --beta: #fbbf24;
+  --dev: #64748b;
+
+  /* Radius */
+  --radius-card: 16px;
+  --radius-pill: 9999px;
+  --radius-image: 12px;
+
+  /* Spacing grid (8px) */
+  --space-1: 4px;
+  --space-2: 8px;
+  --space-3: 12px;
+  --space-4: 16px;
+  --space-6: 24px;
+  --space-8: 32px;
+  --space-12: 48px;
+  --space-16: 64px;
+  --space-20: 96px;
+  --space-24: 128px;
+
+  /* Container */
+  --container-max: 1120px;
+  --container-gutter: 24px;
+  --container-gutter-mobile: 16px;
+
+  /* Type scale (fluid) */
+  --text-h1: clamp(2.5rem, 1.6rem + 4.5vw, 4.5rem);
+  --text-h2: clamp(1.75rem, 1.4rem + 1.75vw, 2.5rem);
+  --text-body: 1.0625rem;
+  --text-small: 0.875rem;
+  --measure: 65ch;
+
+  /* Transitions */
+  --transition-fast: 150ms ease;
+  --transition-hover: 200ms ease;
+}
+
+html {
+  color-scheme: dark;
+  background-color: var(--bg);
+  color: var(--text);
+}
+
+body {
+  margin: 0;
+  background-color: var(--bg);
+  color: var(--text);
+  font-family: var(--font-sans);
+  line-height: 1.65;
+}
+
+a {
+  color: var(--accent-bright);
+  text-decoration: underline;
+  text-underline-offset: 0.25em;
+  text-decoration-color: rgba(129, 140, 248, 0.35);
+}
+
+a:hover,
+a:focus-visible {
+  text-decoration-color: currentColor;
+}
+
+:focus-visible {
+  outline: 2px solid var(--accent-bright);
+  outline-offset: 2px;
+}
+
+/* Skip link for keyboard navigation */
+.sr-only {
+  position: absolute;
+  width: 1px;
+  height: 1px;
+  padding: 0;
+  margin: -1px;
+  overflow: hidden;
+  clip: rect(0, 0, 0, 0);
+  white-space: nowrap;
+  border-width: 0;
+}
+
+.skip-link {
+  position: absolute;
+  top: -10000px;
+  left: 0;
+  background: var(--accent-solid);
+  color: #ffffff;
+  padding: 0.5rem 1rem;
+  z-index: 99999;
+  text-decoration: none;
+  border-radius: var(--radius-pill);
+}
+
+.skip-link:focus {
+  top: var(--space-4);
+}
