@@ -1,13 +1,15 @@
 ---
 title: Almonte Originals
 slug: almonte-originals
-# TODO(Richard): confirm tagline wording and live status; add the storefront stack and a cover screenshot
 tagline: Premium baseball gloves, configured online.
 proves: I can build your premium storefront and product configurator.
 ownership: own
 status: live
-stack: ["Odoo"]
+url: https://almonteoriginals.com
+trackingUrl: https://trckl.eu/ra-almonte
+stack: ["Vite", "i18next", "Supabase", "Cloudflare", "Odoo"]
 highlights: ["3D glove configurator", "Request and quote flow", "Odoo backend"]
+cover: ../../assets/projects/almonte-originals.png
 order: 2
 featured: true
 pairWith: rendrixa

@@ -1,28 +1,5 @@
 ---
-/** Capability blocks, each linking to the case study that proves it. */
-const services = [
-  {
-    title: 'SaaS & web apps',
-    text: 'Subscriptions, dashboards, analytics, APIs — production-ready and EU-hosted.',
-    proof: [{ label: 'trckl.eu', slug: 'trckl' }],
-  },
-  {
-    title: 'E-commerce & 3D configurators',
-    text: 'Premium storefronts and real-time 3D product configurators.',
-    proof: [
-      { label: 'Almonte Originals', slug: 'almonte-originals' },
-      { label: 'Rendrixa', slug: 'rendrixa' },
-    ],
-  },
-  {
-    title: 'Custom management tools',
-    text: 'Apps tailored to how your team or club actually works — roles, offline use, mobile-first.',
-    proof: [
-      { label: 'Dugout', slug: 'dugout' },
-      { label: 'Diamond Scribe', slug: 'diamond-scribe' },
-    ],
-  },
-];
+import { SERVICES as services } from '../../config/site';
 ---
 
 <section class="section" id="services" aria-labelledby="services-title">

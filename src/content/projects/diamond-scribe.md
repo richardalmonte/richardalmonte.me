@@ -5,7 +5,9 @@ slug: diamond-scribe
 tagline: Offline-first digital baseball scorekeeping following official FIBS rules.
 proves: I can turn complex domain rules into reliable software.
 ownership: own
-status: in-development
+status: beta
+url: https://scorer.richardalmonte.me
+trackingUrl: https://trckl.eu/ra-scorer
 stack: ["TypeScript", "Next.js", "Drizzle", "PostgreSQL", "IndexedDB"]
 highlights: ["Event-sourced", "Local-first", "Official PDF scoresheets"]
 order: 5

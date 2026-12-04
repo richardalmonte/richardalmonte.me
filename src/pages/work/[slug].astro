@@ -5,17 +5,16 @@ import type { CollectionEntry } from 'astro:content';
 import Layout from '../../layouts/Layout.astro';
 import StatusBadge from '../../components/home/StatusBadge.astro';
 import Contact from '../../components/home/Contact.astro';
-import { withUtm } from '../../lib/links';
+import { caseStudyNodes } from '../../lib/structured-data';
 
-/** One static page per own project; collaborations link out and have no case study. */
+/** One static page per project, own products and client collaborations alike. */
 export async function getStaticPaths() {
-  const all = await getCollection('projects');
-  const own = all.filter((p) => p.data.ownership === 'own').sort((a, b) => a.data.order - b.data.order);
+  const all = (await getCollection('projects')).sort((a, b) => a.data.order - b.data.order);
 
-  return own.map((project, index) => ({
+  return all.map((project, index) => ({
     params: { slug: project.data.slug },
     // The "Next project" chain loops back to the first project after the last one.
-    props: { project, next: own[(index + 1) % own.length] as CollectionEntry<'projects'> },
+    props: { project, next: all[(index + 1) % all.length] as CollectionEntry<'projects'> },
   }));
 }
 
@@ -28,9 +27,17 @@ const { project, next } = Astro.props;
 const { title, tagline, proves, status, url, stack, highlights, accent, cover } = project.data;
 const { Content } = await render(project);
 const description = proves ? `${tagline} ${proves}` : tagline;
+const structuredData = caseStudyNodes({
+  title,
+  description,
+  path: `/work/${project.data.slug}/`,
+  liveUrl: url,
+  image: cover?.src,
+  stack,
+});
 ---
 
-<Layout title={`${title} — case study | Richard Almonte`} description={description}>
+<Layout title={`${title} — case study | Richard Almonte`} description={description} structuredData={structuredData}>
   <article class="case" style={accent ? `--project-accent: ${accent}` : undefined}>
     <div class="container">
       <a class="case__back" href="/#work">← Selected work</a>
@@ -38,12 +45,13 @@ const description = proves ? `${tagline} ${proves}` : tagline;
       <header class="case__head">
         <div class="case__meta">
           <StatusBadge status={status} />
+          {project.data.ownership === 'collaboration' && <span class="chip">Client collaboration</span>}
         </div>
         <h1 class="case__title">{title}</h1>
         <p class="case__tagline">{tagline}</p>
         {
           url && (
-            <a class="btn btn--primary" href={withUtm(url)} target="_blank" rel="noopener">
+            <a class="btn btn--primary" href={project.data.trackingUrl ?? url} target="_blank" rel="noopener">
               Visit live ↗<span class="sr-only"> {title} (opens in a new tab)</span>
             </a>
           )

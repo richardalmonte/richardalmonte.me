@@ -14,8 +14,8 @@ import { EMAIL_ADDRESS, GITHUB_URL, LINKEDIN_URL } from '../../config/site';
       )
     }
     <ul class="contact__links">
-      {LINKEDIN_URL && <li><a href={LINKEDIN_URL} rel="me noopener">LinkedIn</a></li>}
-      <li><a href={GITHUB_URL} rel="me noopener">GitHub</a></li>
+      {LINKEDIN_URL && <li><a href={LINKEDIN_URL} target="_blank" rel="me noopener">LinkedIn<span class="sr-only"> (opens in a new tab)</span></a></li>}
+      <li><a href={GITHUB_URL} target="_blank" rel="me noopener">GitHub<span class="sr-only"> (opens in a new tab)</span></a></li>
     </ul>
   </div>
 </section>

@@ -4,15 +4,8 @@ import '../styles/tokens.css';
 import '../styles/base.css';
 import SiteNav from '../components/site/SiteNav.astro';
 import SiteFooter from '../components/site/SiteFooter.astro';
-import {
-  BIO_PAGE_URL,
-  EMAIL_ADDRESS,
-  GITHUB_URL,
-  LINKEDIN_URL,
-  SITE_JOB_TITLE,
-  SITE_NAME,
-  SITE_URL,
-} from '../config/site';
+import { SITE_JOB_TITLE, SITE_NAME, SITE_URL } from '../config/site';
+import { personNode, professionalServiceNode, websiteNode, type LdNode } from '../lib/structured-data';
 
 /** Props for the page shell. */
 interface Props {
@@ -20,27 +13,31 @@ interface Props {
   title: string;
   /** Unique meta description. */
   description: string;
-  /** Absolute or root-relative Open Graph image (1200x630); omitted until one is generated. */
+  /** Absolute or root-relative Open Graph image (1200x630); defaults to the site-wide card. */
   image?: string;
-  /** Adds the JSON-LD Person block (home only). */
+  /** Adds the JSON-LD ProfessionalService block with the offer catalog (home only). */
   person?: boolean;
+  /** Extra JSON-LD nodes for this page (e.g. a case study and its breadcrumb). */
+  structuredData?: LdNode[];
   /** Marks the page noindex and drops canonical/og:url (e.g. 404). */
   noindex?: boolean;
 }
 
-const { title, description, image, person = false, noindex = false } = Astro.props;
+const { title, description, image = '/og.jpg', person = false, noindex = false, structuredData = [] } = Astro.props;
 const canonical = new URL(Astro.url.pathname, SITE_URL).href;
 const imageUrl = image ? new URL(image, SITE_URL).href : undefined;
 
-const personLd = {
-  '@context': 'https://schema.org',
-  '@type': 'Person',
-  name: SITE_NAME,
-  url: SITE_URL,
-  jobTitle: SITE_JOB_TITLE,
-  sameAs: [GITHUB_URL, ...(LINKEDIN_URL ? [LINKEDIN_URL] : []), BIO_PAGE_URL],
-  ...(EMAIL_ADDRESS ? { email: EMAIL_ADDRESS } : {}),
-};
+const graph = noindex
+  ? null
+  : {
+      '@context': 'https://schema.org',
+      '@graph': [
+        personNode(),
+        websiteNode(),
+        ...(person ? [professionalServiceNode(description)] : []),
+        ...structuredData,
+      ],
+    };
 ---
 
 <!doctype html>
@@ -61,11 +58,14 @@ const personLd = {
     <meta property="og:description" content={description} />
     {!noindex && <meta property="og:url" content={canonical} />}
     {imageUrl && <meta property="og:image" content={imageUrl} />}
+    {imageUrl && <meta property="og:image:width" content="1200" />}
+    {imageUrl && <meta property="og:image:height" content="630" />}
+    {imageUrl && <meta property="og:image:alt" content={`${SITE_NAME} — ${SITE_JOB_TITLE}`} />}
     <meta name="twitter:card" content={imageUrl ? 'summary_large_image' : 'summary'} />
     <meta name="twitter:title" content={title} />
     <meta name="twitter:description" content={description} />
     {imageUrl && <meta name="twitter:image" content={imageUrl} />}
-    {person && <script type="application/ld+json" set:html={JSON.stringify(personLd)} />}
+    {graph && <script type="application/ld+json" set:html={JSON.stringify(graph)} />}
   </head>
   <body>
     <a class="skip-link" href="#main">Skip to content</a>

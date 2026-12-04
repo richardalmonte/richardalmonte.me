@@ -4,7 +4,8 @@ slug: rendrixa
 tagline: The real-time 3D engine behind the Almonte Originals glove configurator.
 proves: I can give your products an interactive 3D configurator.
 ownership: own
-# TODO(Richard): confirm live status; add the stack, a cover screenshot and any technical details worth showing
+# rendrixa.com is live but has no landing page yet: add `url` once it does.
+# TODO(Richard): add the stack, a cover screenshot and any technical details worth showing
 status: live
 stack: []
 highlights: ["Own 3D engine", "Formerly visi3d", "Powers Almonte Originals"]

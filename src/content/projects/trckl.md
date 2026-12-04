@@ -6,8 +6,10 @@ proves: I can build and run your SaaS — billing, analytics, APIs, GDPR, CI/CD.
 ownership: own
 status: live
 url: https://trckl.eu
+trackingUrl: https://trckl.eu/ra-trckl
 stack: ["Bun", "Hono", "PostgreSQL", "Redis", "Polar"]
 highlights: ["Cookieless", "EU-hosted", "EN + DE"]
+cover: ../../assets/projects/trckl.png
 order: 1
 featured: true
 accent: "#34d399"

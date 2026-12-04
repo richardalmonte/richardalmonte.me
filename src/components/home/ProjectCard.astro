@@ -1,8 +1,6 @@
 ---
 import { Image } from 'astro:assets';
 import type { CollectionEntry } from 'astro:content';
-import { withUtm } from '../../lib/links';
-import { LEAM_URL } from '../../config/site';
 import StatusBadge from './StatusBadge.astro';
 
 /** One project card. `featured` renders the wide two-column layout. */
@@ -15,12 +13,10 @@ const { project, featured = false } = Astro.props;
 const { title, tagline, proves, status, stack, accent, cover, ownership } = project.data;
 const isCollab = ownership === 'collaboration';
 
-// Collaborations link out only; own projects link to their case study.
 /** Collaborations sit under an h3, so their titles drop one level. */
 const Heading = isCollab ? 'h4' : 'h3';
-const outbound = isCollab ? LEAM_URL : project.data.url;
-const href = isCollab ? (LEAM_URL ? withUtm(LEAM_URL) : undefined) : `/work/${project.data.slug}/`;
-const visitHref = !isCollab && project.data.url ? withUtm(project.data.url) : undefined;
+const href = `/work/${project.data.slug}/`;
+const visitHref = project.data.trackingUrl ?? project.data.url;
 ---
 
 <article
@@ -28,7 +24,7 @@ const visitHref = !isCollab && project.data.url ? withUtm(project.data.url) : un
   style={accent ? `--project-accent: ${accent}` : undefined}
 >
   {
-    !isCollab && (
+    (!isCollab || cover) && (
       <div class="project__media">
         {cover ? (
           <Image src={cover} alt="" width={800} height={500} loading="lazy" class="project__cover" />
@@ -46,15 +42,7 @@ const visitHref = !isCollab && project.data.url ? withUtm(project.data.url) : un
       {isCollab && <span class="chip">Collaboration</span>}
     </div>
     <Heading class="project__title">
-      {
-        href ? (
-          <a class="project__link" href={href} {...(isCollab ? { target: '_blank', rel: 'noopener' } : {})}>
-            {title}
-          </a>
-        ) : (
-          title
-        )
-      }
+      <a class="project__link" href={href}>{title}</a>
     </Heading>
     <p class="project__tagline">{tagline}</p>
     {proves && <p class="project__proves">→ {proves}</p>}
@@ -74,7 +62,6 @@ const visitHref = !isCollab && project.data.url ? withUtm(project.data.url) : un
         </a>
       )
     }
-    {isCollab && outbound && <span class="project__visit" aria-hidden="true">Visit ↗</span>}
   </div>
 </article>
 

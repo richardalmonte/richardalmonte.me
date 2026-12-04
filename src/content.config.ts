@@ -17,6 +17,8 @@ const projects = defineCollection({
       ownership: z.enum(['own', 'collaboration']),
       status: z.enum(['live', 'beta', 'in-development']),
       url: z.string().url().optional(),
+      /** trckl short link used for the visible "Visit" buttons; `url` stays the clean address for structured data. */
+      trackingUrl: z.string().url().optional(),
       stack: z.array(z.string()),
       highlights: z.array(z.string()).max(3).optional(),
       order: z.number(),

@@ -4,10 +4,12 @@ slug: dugout
 tagline: Attendance and roster app for sports teams and their staff.
 proves: I can build the management tool your team or club actually needs.
 ownership: own
-# TODO(Richard): confirm beta status; add a cover screenshot and a live URL if public
-status: beta
+status: live
+url: https://dugout.richardalmonte.me
+trackingUrl: https://trckl.eu/ra-dugout
 stack: [".NET 10", "React", "TypeScript", "Docker", "Cloudflare Tunnel"]
 highlights: ["Granular roles", "PWA", "EU services"]
+cover: ../../assets/projects/dugout.png
 order: 4
 accent: "#fbbf24"
 ---
