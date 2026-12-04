@@ -3,7 +3,7 @@ import { glob } from 'astro/loaders';
 import { z } from 'astro/zod';
 
 /**
- * Projects shown on the home page and (later) on case study pages.
+ * Projects shown on the home page and on case study pages.
  * `cover` is optional: cards fall back to a typographic tile.
  */
 const projects = defineCollection({
@@ -18,6 +18,7 @@ const projects = defineCollection({
       status: z.enum(['live', 'beta', 'in-development']),
       url: z.string().url().optional(),
       stack: z.array(z.string()),
+      highlights: z.array(z.string()).max(3).optional(),
       order: z.number(),
       featured: z.boolean().optional(),
       pairWith: z.string().optional(),
