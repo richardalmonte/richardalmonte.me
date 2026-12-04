@@ -12,9 +12,10 @@ const links = [
 
 <header class="nav">
   <nav class="nav__inner container" aria-label="Primary">
-    <a class="nav__brand" href="/" aria-label={`${SITE_NAME}, home`}>
+    <a class="nav__brand" href="/">
       <span class="nav__full" aria-hidden="true">{SITE_NAME}</span>
       <span class="nav__short" aria-hidden="true">RA</span>
+      <span class="sr-only">{SITE_NAME}, home</span>
     </a>
     <ul class="nav__links">
       {
