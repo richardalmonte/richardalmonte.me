@@ -16,6 +16,8 @@ const { title, tagline, proves, status, stack, accent, cover, ownership } = proj
 const isCollab = ownership === 'collaboration';
 
 // Collaborations link out only; own projects link to their case study.
+/** Collaborations sit under an h3, so their titles drop one level. */
+const Heading = isCollab ? 'h4' : 'h3';
 const outbound = isCollab ? LEAM_URL : project.data.url;
 const href = isCollab ? (LEAM_URL ? withUtm(LEAM_URL) : undefined) : `/work/${project.data.slug}/`;
 const visitHref = !isCollab && project.data.url ? withUtm(project.data.url) : undefined;
@@ -43,7 +45,7 @@ const visitHref = !isCollab && project.data.url ? withUtm(project.data.url) : un
       <StatusBadge status={status} />
       {isCollab && <span class="chip">Collaboration</span>}
     </div>
-    <h3 class="project__title">
+    <Heading class="project__title">
       {
         href ? (
           <a class="project__link" href={href} {...(isCollab ? { target: '_blank', rel: 'noopener' } : {})}>
@@ -53,7 +55,7 @@ const visitHref = !isCollab && project.data.url ? withUtm(project.data.url) : un
           title
         )
       }
-    </h3>
+    </Heading>
     <p class="project__tagline">{tagline}</p>
     {proves && <p class="project__proves">→ {proves}</p>}
     {

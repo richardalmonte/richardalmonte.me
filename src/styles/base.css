@@ -113,7 +113,7 @@ h3 {
 }
 
 .btn--primary:hover {
-  background: var(--accent);
+  background: var(--accent-solid-hover);
 }
 
 .btn--secondary {

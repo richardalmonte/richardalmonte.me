@@ -25,4 +25,4 @@ Sports teams and their staff need to know who is attending and who is on the ros
 
 ## What this means for you
 
-I can build the management tool your team or club actually needs. Roles, permissions and hosting are designed around your organisation and kept in Europe.
+I can build the management tool your team or club actually needs. Roles and permissions are designed around your organisation.

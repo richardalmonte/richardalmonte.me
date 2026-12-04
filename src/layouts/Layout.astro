@@ -24,9 +24,11 @@ interface Props {
   image?: string;
   /** Adds the JSON-LD Person block (home only). */
   person?: boolean;
+  /** Marks the page noindex and drops canonical/og:url (e.g. 404). */
+  noindex?: boolean;
 }
 
-const { title, description, image, person = false } = Astro.props;
+const { title, description, image, person = false, noindex = false } = Astro.props;
 const canonical = new URL(Astro.url.pathname, SITE_URL).href;
 const imageUrl = image ? new URL(image, SITE_URL).href : undefined;
 
@@ -49,7 +51,7 @@ const personLd = {
     <title>{title}</title>
     <meta name="description" content={description} />
     <meta name="theme-color" content="#050814" />
-    <link rel="canonical" href={canonical} />
+    {noindex ? <meta name="robots" content="noindex" /> : <link rel="canonical" href={canonical} />}
     <link rel="icon" type="image/svg+xml" href="/favicon.svg" />
     <link rel="preload" href="/fonts/Geist-Variable.woff2" as="font" type="font/woff2" crossorigin />
     <meta property="og:type" content="website" />
@@ -57,7 +59,7 @@ const personLd = {
     <meta property="og:locale" content="en_US" />
     <meta property="og:title" content={title} />
     <meta property="og:description" content={description} />
-    <meta property="og:url" content={canonical} />
+    {!noindex && <meta property="og:url" content={canonical} />}
     {imageUrl && <meta property="og:image" content={imageUrl} />}
     <meta name="twitter:card" content={imageUrl ? 'summary_large_image' : 'summary'} />
     <meta name="twitter:title" content={title} />
