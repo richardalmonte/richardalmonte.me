@@ -1,0 +1,50 @@
+---
+import { EMAIL_ADDRESS, GITHUB_URL, LINKEDIN_URL } from '../../config/site';
+---
+
+<section class="section" id="contact" aria-labelledby="contact-title">
+  <div class="container contact">
+    <p class="section__label">Contact</p>
+    <h2 id="contact-title">Have something in mind? Let's talk.</h2>
+    {
+      EMAIL_ADDRESS ? (
+        <a class="contact__email" href={`mailto:${EMAIL_ADDRESS}`}>{EMAIL_ADDRESS}</a>
+      ) : (
+        <p class="contact__email contact__email--todo">TODO(Richard): email address</p>
+      )
+    }
+    <ul class="contact__links">
+      {LINKEDIN_URL && <li><a href={LINKEDIN_URL} rel="me noopener">LinkedIn</a></li>}
+      <li><a href={GITHUB_URL} rel="me noopener">GitHub</a></li>
+    </ul>
+  </div>
+</section>
+
+<style>
+  .contact {
+    display: grid;
+    justify-items: start;
+    gap: var(--space-6);
+  }
+
+  .contact__email {
+    font-size: clamp(1.5rem, 1rem + 2.5vw, 2.5rem);
+    font-weight: 600;
+    letter-spacing: -0.02em;
+    overflow-wrap: anywhere;
+  }
+
+  .contact__email--todo {
+    color: var(--muted);
+  }
+
+  .contact__links {
+    display: flex;
+    gap: var(--space-6);
+  }
+
+  .contact__links a {
+    display: inline-block;
+    padding-block: var(--space-2);
+  }
+</style>

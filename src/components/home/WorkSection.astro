@@ -1,0 +1,127 @@
+---
+import { getCollection } from 'astro:content';
+import ProjectCard from './ProjectCard.astro';
+
+const projects = (await getCollection('projects')).sort((a, b) => a.data.order - b.data.order);
+
+// Layout groups are derived from the content model, not hard-coded slugs.
+const featured = projects.find((p) => p.data.featured && !p.data.pairWith);
+const pair = projects.filter((p) => p.data.pairWith);
+const rest = projects.filter(
+  (p) => p.data.ownership === 'own' && !p.data.featured && !p.data.pairWith,
+);
+const collaborations = projects.filter((p) => p.data.ownership === 'collaboration');
+---
+
+<section class="section" id="work" aria-labelledby="work-title">
+  <div class="container">
+    <div class="section__head">
+      <h2 class="section__label" id="work-title">Selected work</h2>
+    </div>
+
+    <div class="work">
+      {featured && <div class="reveal"><ProjectCard project={featured} featured /></div>}
+
+      {
+        pair.length === 2 && (
+          <div class="pair reveal">
+            <p class="pair__caption">The brand and the 3D engine behind it</p>
+            <div class="pair__grid">
+              <ProjectCard project={pair[0]} />
+              <span class="pair__link" aria-hidden="true"></span>
+              <ProjectCard project={pair[1]} />
+            </div>
+          </div>
+        )
+      }
+
+      {
+        rest.length > 0 && (
+          <div class="grid reveal">
+            {rest.map((project) => (
+              <ProjectCard project={project} />
+            ))}
+          </div>
+        )
+      }
+
+      {
+        collaborations.length > 0 && (
+          <div class="collab reveal">
+            <h3 class="collab__title">Collaborations</h3>
+            <div class="grid">
+              {collaborations.map((project) => (
+                <ProjectCard project={project} />
+              ))}
+            </div>
+          </div>
+        )
+      }
+    </div>
+  </div>
+</section>
+
+<style>
+  .work {
+    display: grid;
+    gap: var(--space-8);
+  }
+
+  .grid,
+  .pair__grid {
+    display: grid;
+    gap: var(--space-6);
+    @media (min-width: 720px) {
+      grid-template-columns: 1fr 1fr;
+    }
+  }
+
+  .pair {
+    padding: var(--space-4);
+    border: 1px dashed var(--border);
+    border-radius: calc(var(--radius-card) + var(--space-4));
+  }
+
+  .pair__caption {
+    margin-bottom: var(--space-4);
+    padding-inline: var(--space-2);
+    font-family: var(--font-mono);
+    font-size: 0.8125rem;
+    letter-spacing: 0.04em;
+    color: var(--muted);
+  }
+
+  .pair__grid {
+    position: relative;
+  }
+
+  /* Connector between the two cards: a gradient bar over the gap */
+  .pair__link {
+    display: none;
+    @media (min-width: 720px) {
+      display: block;
+      position: absolute;
+      top: 50%;
+      left: 50%;
+      z-index: 2;
+      width: calc(var(--space-6) + 2px);
+      height: 2px;
+      translate: -50% -50%;
+      background: var(--accent-bright);
+    }
+  }
+
+  .collab {
+    margin-top: var(--space-8);
+  }
+
+  .collab__title {
+    margin-bottom: var(--space-4);
+    font-family: var(--font-mono);
+    font-size: 0.8125rem;
+    font-weight: 500;
+    text-transform: uppercase;
+    letter-spacing: 0.14em;
+    color: var(--muted);
+  }
+</style>

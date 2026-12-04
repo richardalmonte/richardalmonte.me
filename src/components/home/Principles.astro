@@ -1,0 +1,55 @@
+---
+/** "How I work" principles. */
+const principles = [
+  {
+    title: 'Privacy-first',
+    text: 'EU hosting, no cookies unless needed, GDPR by design.',
+  },
+  {
+    title: 'Shipped, not slides',
+    text: 'Live products, CI/CD, staging before production.',
+  },
+  {
+    title: 'End to end',
+    text: 'Product, design, code, infrastructure.',
+  },
+];
+---
+
+<section class="section" id="how" aria-labelledby="how-title">
+  <div class="container">
+    <div class="section__head">
+      <h2 class="section__label" id="how-title">How I work</h2>
+    </div>
+    <ul class="principles">
+      {
+        principles.map((item) => (
+          <li class="reveal">
+            <h3>{item.title}</h3>
+            <p>{item.text}</p>
+          </li>
+        ))
+      }
+    </ul>
+  </div>
+</section>
+
+<style>
+  .principles {
+    display: grid;
+    gap: var(--space-8);
+    @media (min-width: 880px) {
+      grid-template-columns: repeat(3, 1fr);
+    }
+  }
+
+  li {
+    padding-top: var(--space-4);
+    border-top: 1px solid var(--border);
+  }
+
+  p {
+    margin-top: var(--space-2);
+    color: var(--muted);
+  }
+</style>

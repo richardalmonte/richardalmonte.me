@@ -1,0 +1,194 @@
+---
+import { Image } from 'astro:assets';
+import type { CollectionEntry } from 'astro:content';
+import { withUtm } from '../../lib/links';
+import { LEAM_URL } from '../../config/site';
+import StatusBadge from './StatusBadge.astro';
+
+/** One project card. `featured` renders the wide two-column layout. */
+interface Props {
+  project: CollectionEntry<'projects'>;
+  featured?: boolean;
+}
+
+const { project, featured = false } = Astro.props;
+const { title, tagline, proves, status, stack, accent, cover, ownership } = project.data;
+const isCollab = ownership === 'collaboration';
+
+// Collaborations link out only; own projects link to their case study.
+const outbound = isCollab ? LEAM_URL : project.data.url;
+const href = isCollab ? (LEAM_URL ? withUtm(LEAM_URL) : undefined) : `/work/${project.data.slug}/`;
+const visitHref = !isCollab && project.data.url ? withUtm(project.data.url) : undefined;
+---
+
+<article
+  class:list={['card', 'project', { 'project--featured': featured, 'project--collab': isCollab }]}
+  style={accent ? `--project-accent: ${accent}` : undefined}
+>
+  {
+    !isCollab && (
+      <div class="project__media">
+        {cover ? (
+          <Image src={cover} alt="" width={800} height={500} loading="lazy" class="project__cover" />
+        ) : (
+          <div class="project__tile" aria-hidden="true">
+            <span>{title}</span>
+          </div>
+        )}
+      </div>
+    )
+  }
+  <div class="project__body">
+    <div class="project__meta">
+      <StatusBadge status={status} />
+      {isCollab && <span class="chip">Collaboration</span>}
+    </div>
+    <h3 class="project__title">
+      {
+        href ? (
+          <a class="project__link" href={href} {...(isCollab ? { target: '_blank', rel: 'noopener' } : {})}>
+            {title}
+          </a>
+        ) : (
+          title
+        )
+      }
+    </h3>
+    <p class="project__tagline">{tagline}</p>
+    {proves && <p class="project__proves">→ {proves}</p>}
+    {
+      stack.length > 0 && (
+        <ul class="chips">
+          {stack.slice(0, 4).map((item) => (
+            <li class="chip">{item}</li>
+          ))}
+        </ul>
+      )
+    }
+    {
+      visitHref && (
+        <a class="project__visit" href={visitHref} target="_blank" rel="noopener">
+          Visit ↗<span class="sr-only"> {title} (opens in a new tab)</span>
+        </a>
+      )
+    }
+    {isCollab && outbound && <span class="project__visit" aria-hidden="true">Visit ↗</span>}
+  </div>
+</article>
+
+<style>
+  .project {
+    --project-accent: var(--accent-bright);
+    display: flex;
+    flex-direction: column;
+    height: 100%;
+    overflow: hidden;
+  }
+
+  .project__media {
+    padding: var(--space-4) var(--space-4) 0;
+  }
+
+  .project__cover,
+  .project__tile {
+    width: 100%;
+    aspect-ratio: 16 / 10;
+    border: 1px solid var(--border);
+    border-radius: var(--radius-image);
+    object-fit: cover;
+  }
+
+  .project__tile {
+    display: grid;
+    place-items: center;
+    padding: var(--space-4);
+    background:
+      radial-gradient(circle at 30% 20%, color-mix(in srgb, var(--project-accent) 38%, transparent), transparent 65%),
+      var(--surface);
+    font-size: clamp(1.5rem, 1rem + 2vw, 2.25rem);
+    font-weight: 600;
+    letter-spacing: -0.03em;
+    text-align: center;
+  }
+
+  .project__body {
+    display: flex;
+    flex: 1;
+    flex-direction: column;
+    align-items: flex-start;
+    gap: var(--space-3);
+    padding: var(--space-6);
+  }
+
+  .project__meta {
+    display: flex;
+    flex-wrap: wrap;
+    gap: var(--space-2);
+  }
+
+  .project__link {
+    color: var(--text);
+    text-decoration: none;
+  }
+
+  /* Stretch the title link over the whole card */
+  .project__link::after {
+    content: '';
+    position: absolute;
+    inset: 0;
+    z-index: 1;
+    border-radius: var(--radius-card);
+  }
+
+  .project__tagline {
+    color: var(--muted);
+  }
+
+  .project__proves {
+    font-weight: 500;
+    color: var(--accent-bright);
+  }
+
+  .project .chips {
+    margin-top: auto;
+    padding-top: var(--space-2);
+  }
+
+  .project__visit {
+    position: relative;
+    z-index: 2;
+    font-size: var(--text-small);
+    font-weight: 500;
+  }
+
+  .project--featured {
+    @media (min-width: 880px) {
+      flex-direction: row;
+      align-items: stretch;
+    }
+  }
+
+  .project--featured .project__media {
+    @media (min-width: 880px) {
+      flex: 1.1;
+      align-self: center;
+      padding: var(--space-6);
+    }
+  }
+
+  .project--featured .project__body {
+    @media (min-width: 880px) {
+      flex: 1;
+      justify-content: center;
+      padding: var(--space-8);
+    }
+  }
+
+  .project--featured .project__title {
+    font-size: clamp(1.5rem, 1.2rem + 1.2vw, 2rem);
+  }
+
+  .project--collab .project__body {
+    padding: var(--space-6);
+  }
+</style>

@@ -1,0 +1,122 @@
+---
+import { EXPERIENCE_LABEL, PORTRAIT_URL, SITE_NAME } from '../../config/site';
+
+/** Proof strip items under the hero (the third is a placeholder until confirmed). */
+const proof = ['5 products built', 'EU-hosted, GDPR by design', EXPERIENCE_LABEL];
+---
+
+<section class="hero" aria-labelledby="hero-title">
+  <div class="hero__inner container">
+    <div class="hero__copy">
+      <h1 id="hero-title">I build software products end to end — from first idea to production.</h1>
+      <p class="hero__sub">
+        Software engineer &amp; founder based in Italy. Privacy-first SaaS, e-commerce and 3D product
+        experiences — designed, built and hosted in Europe.
+      </p>
+      <div class="hero__cta">
+        <a class="btn btn--primary" href="#work">See my work</a>
+        <a class="btn btn--secondary" href="#contact">Get in touch</a>
+      </div>
+    </div>
+    <div class="hero__portrait">
+      {
+        PORTRAIT_URL ? (
+          <img src={PORTRAIT_URL} alt={SITE_NAME} width="320" height="320" fetchpriority="high" />
+        ) : (
+          <div class="hero__avatar" role="img" aria-label={`${SITE_NAME}, initials avatar`}>RA</div>
+        )
+      }
+    </div>
+  </div>
+  <div class="container">
+    <ul class="hero__proof">
+      {proof.map((item) => <li>{item}</li>)}
+    </ul>
+  </div>
+</section>
+
+<style>
+  .hero {
+    padding-top: clamp(3rem, 2rem + 5vw, 6rem);
+    padding-bottom: var(--space-8);
+    background: var(--bg-glow);
+  }
+
+  .hero__inner {
+    display: grid;
+    gap: var(--space-12);
+    align-items: center;
+    @media (min-width: 880px) {
+      grid-template-columns: 1fr auto;
+      gap: var(--space-16);
+    }
+  }
+
+  h1 {
+    max-width: 18ch;
+    font-size: var(--text-h1);
+    line-height: 1.05;
+    letter-spacing: -0.03em;
+    @media (min-width: 880px) {
+      max-width: 20ch;
+    }
+  }
+
+  .hero__sub {
+    max-width: var(--measure);
+    margin-top: var(--space-6);
+    color: var(--muted);
+    font-size: clamp(1.0625rem, 1rem + 0.4vw, 1.25rem);
+  }
+
+  .hero__cta {
+    display: flex;
+    flex-wrap: wrap;
+    gap: var(--space-4);
+    margin-top: var(--space-8);
+  }
+
+  .hero__portrait {
+    order: -1;
+    @media (min-width: 880px) {
+      order: 0;
+    }
+  }
+
+  .hero__portrait img,
+  .hero__avatar {
+    width: 120px;
+    height: 120px;
+    border-radius: 50%;
+    border: 1px solid var(--border);
+    object-fit: cover;
+    @media (min-width: 880px) {
+      width: 280px;
+      height: 280px;
+    }
+  }
+
+  .hero__avatar {
+    display: grid;
+    place-items: center;
+    background: linear-gradient(135deg, var(--accent-solid), #1e1b4b);
+    font-size: 2.5rem;
+    font-weight: 600;
+    letter-spacing: -0.03em;
+    @media (min-width: 880px) {
+      font-size: 5rem;
+    }
+  }
+
+  .hero__proof {
+    display: flex;
+    flex-wrap: wrap;
+    gap: var(--space-2) var(--space-8);
+    margin-top: var(--space-16);
+    padding-top: var(--space-6);
+    border-top: 1px solid var(--border);
+    font-family: var(--font-mono);
+    font-size: var(--text-small);
+    color: var(--muted);
+  }
+</style>
