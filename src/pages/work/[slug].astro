@@ -1,0 +1,234 @@
+---
+import { Image } from 'astro:assets';
+import { getCollection, render } from 'astro:content';
+import type { CollectionEntry } from 'astro:content';
+import Layout from '../../layouts/Layout.astro';
+import StatusBadge from '../../components/home/StatusBadge.astro';
+import Contact from '../../components/home/Contact.astro';
+import { caseStudyNodes } from '../../lib/structured-data';
+
+/** One static page per project, own products and client collaborations alike. */
+export async function getStaticPaths() {
+  const all = (await getCollection('projects')).sort((a, b) => a.data.order - b.data.order);
+
+  return all.map((project, index) => ({
+    params: { slug: project.data.slug },
+    // The "Next project" chain loops back to the first project after the last one.
+    props: { project, next: all[(index + 1) % all.length] as CollectionEntry<'projects'> },
+  }));
+}
+
+interface Props {
+  project: CollectionEntry<'projects'>;
+  next: CollectionEntry<'projects'>;
+}
+
+const { project, next } = Astro.props;
+const { title, tagline, proves, status, url, stack, highlights, accent, cover } = project.data;
+const { Content } = await render(project);
+const description = proves ? `${tagline} ${proves}` : tagline;
+const structuredData = caseStudyNodes({
+  title,
+  description,
+  path: `/work/${project.data.slug}/`,
+  liveUrl: url,
+  image: cover?.src,
+  stack,
+});
+---
+
+<Layout title={`${title} — case study | Richard Almonte`} description={description} structuredData={structuredData}>
+  <article class="case" style={accent ? `--project-accent: ${accent}` : undefined}>
+    <div class="container">
+      <a class="case__back" href="/#work">← Selected work</a>
+
+      <header class="case__head">
+        <div class="case__meta">
+          <StatusBadge status={status} />
+          {project.data.ownership === 'collaboration' && <span class="chip">Client collaboration</span>}
+        </div>
+        <h1 class="case__title">{title}</h1>
+        <p class="case__tagline">{tagline}</p>
+        {
+          url && (
+            <a class="btn btn--primary" href={project.data.trackingUrl ?? url} target="_blank" rel="noopener">
+              Visit live ↗<span class="sr-only"> {title} (opens in a new tab)</span>
+            </a>
+          )
+        }
+      </header>
+
+      <div class="case__media">
+        {
+          cover ? (
+            <Image src={cover} alt={`${title} screenshot`} width={1120} height={700} class="case__cover" />
+          ) : (
+            <div class="case__tile" aria-hidden="true">
+              <span>{title}</span>
+            </div>
+          )
+        }
+      </div>
+
+      <div class="case__body prose">
+        <Content />
+      </div>
+
+      {
+        highlights && highlights.length > 0 && (
+          <section class="case__highlights" aria-labelledby="highlights-title">
+            <h2 class="section__label" id="highlights-title">Highlights</h2>
+            <ul class="tiles">
+              {highlights.map((item) => (
+                <li class="card tile">{item}</li>
+              ))}
+            </ul>
+          </section>
+        )
+      }
+
+      {
+        stack.length > 0 && (
+          <section class="case__stack" aria-labelledby="stack-title">
+            <h2 class="section__label" id="stack-title">Stack</h2>
+            <ul class="chips">
+              {stack.map((item) => (
+                <li class="chip">{item}</li>
+              ))}
+            </ul>
+          </section>
+        )
+      }
+
+      <a class="card case__next" href={`/work/${next.data.slug}/`}>
+        <span class="section__label">Next project</span>
+        <span class="case__next-title">{next.data.title} →</span>
+        <span class="case__next-tagline">{next.data.tagline}</span>
+      </a>
+    </div>
+  </article>
+
+  <Contact />
+</Layout>
+
+<style>
+  .case {
+    --project-accent: var(--accent-bright);
+    padding-block: var(--space-12) 0;
+  }
+
+  .case__back {
+    display: inline-block;
+    padding-block: var(--space-2);
+    font-size: var(--text-small);
+  }
+
+  .case__head {
+    display: grid;
+    justify-items: start;
+    gap: var(--space-4);
+    margin-block: var(--space-8);
+  }
+
+  .case__title {
+    font-size: var(--text-h1);
+    line-height: 1.05;
+    letter-spacing: -0.03em;
+  }
+
+  .case__tagline {
+    max-width: var(--measure);
+    color: var(--muted);
+    font-size: 1.25rem;
+  }
+
+  .case__cover,
+  .case__tile {
+    width: 100%;
+    aspect-ratio: 16 / 10;
+    border: 1px solid var(--border);
+    border-radius: var(--radius-image);
+    object-fit: cover;
+  }
+
+  .case__tile {
+    display: grid;
+    place-items: center;
+    padding: var(--space-6);
+    background:
+      radial-gradient(circle at 30% 20%, color-mix(in srgb, var(--project-accent) 38%, transparent), transparent 65%),
+      var(--surface);
+    font-size: clamp(2rem, 1rem + 4vw, 4rem);
+    font-weight: 600;
+    letter-spacing: -0.03em;
+    text-align: center;
+  }
+
+  .case__body {
+    margin-block: var(--space-12);
+  }
+
+  .case__body :global(h2) {
+    margin-block: var(--space-8) var(--space-3);
+    color: var(--text);
+  }
+
+  .case__body :global(h2:first-child) {
+    margin-top: 0;
+  }
+
+  .case__body :global(ul) {
+    display: grid;
+    gap: var(--space-2);
+    padding-left: var(--space-6);
+    list-style: disc;
+  }
+
+  .case__highlights,
+  .case__stack {
+    margin-bottom: var(--space-12);
+  }
+
+  .tiles {
+    display: grid;
+    grid-template-columns: repeat(auto-fit, minmax(220px, 1fr));
+    gap: var(--space-4);
+  }
+
+  .tile {
+    padding: var(--space-6);
+    font-size: 1.25rem;
+    font-weight: 600;
+    letter-spacing: -0.02em;
+  }
+
+  .tile:hover {
+    translate: none;
+    background: var(--surface);
+    border-color: var(--border);
+  }
+
+  .case__next {
+    display: grid;
+    gap: var(--space-2);
+    margin-bottom: var(--space-12);
+    padding: var(--space-8);
+    color: var(--text);
+    text-decoration: none;
+  }
+
+  .case__next .section__label {
+    margin: 0;
+  }
+
+  .case__next-title {
+    font-size: var(--text-h2);
+    font-weight: 600;
+    letter-spacing: -0.02em;
+    color: var(--project-accent);
+  }
+
+  .case__next-tagline {
+    color: var(--muted);
+  }
+</style>

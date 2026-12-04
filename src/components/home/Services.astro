@@ -1,0 +1,62 @@
+---
+import { SERVICES as services } from '../../config/site';
+---
+
+<section class="section" id="services" aria-labelledby="services-title">
+  <div class="container">
+    <div class="section__head">
+      <p class="section__label">Services</p>
+      <h2 id="services-title">What I can build for you</h2>
+    </div>
+    <ul class="services">
+      {
+        services.map((service) => (
+          <li class="card service reveal">
+            <h3>{service.title}</h3>
+            <p>{service.text}</p>
+            <p class="service__proof">
+              <span>Proof:</span>
+              {service.proof.map((p) => (
+                <a href={`/work/${p.slug}/`}>{p.label} →</a>
+              ))}
+            </p>
+          </li>
+        ))
+      }
+    </ul>
+  </div>
+</section>
+
+<style>
+  .services {
+    display: grid;
+    gap: var(--space-6);
+    @media (min-width: 880px) {
+      grid-template-columns: repeat(3, 1fr);
+    }
+  }
+
+  .service {
+    display: flex;
+    flex-direction: column;
+    gap: var(--space-3);
+    padding: var(--space-8) var(--space-6);
+  }
+
+  .service p {
+    color: var(--muted);
+  }
+
+  .service__proof {
+    display: flex;
+    flex-wrap: wrap;
+    gap: var(--space-1) var(--space-4);
+    margin-top: auto;
+    padding-top: var(--space-3);
+    font-size: var(--text-small);
+  }
+
+  .service__proof span {
+    font-family: var(--font-mono);
+  }
+</style>

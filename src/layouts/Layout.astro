@@ -1,0 +1,78 @@
+---
+import '../styles/fonts.css';
+import '../styles/tokens.css';
+import '../styles/base.css';
+import SiteNav from '../components/site/SiteNav.astro';
+import SiteFooter from '../components/site/SiteFooter.astro';
+import { SITE_JOB_TITLE, SITE_NAME, SITE_URL } from '../config/site';
+import { personNode, professionalServiceNode, websiteNode, type LdNode } from '../lib/structured-data';
+
+/** Props for the page shell. */
+interface Props {
+  /** Unique page title. */
+  title: string;
+  /** Unique meta description. */
+  description: string;
+  /** Absolute or root-relative Open Graph image (1200x630); defaults to the site-wide card. */
+  image?: string;
+  /** Adds the JSON-LD ProfessionalService block with the offer catalog (home only). */
+  person?: boolean;
+  /** Extra JSON-LD nodes for this page (e.g. a case study and its breadcrumb). */
+  structuredData?: LdNode[];
+  /** Marks the page noindex and drops canonical/og:url (e.g. 404). */
+  noindex?: boolean;
+}
+
+const { title, description, image = '/og.jpg', person = false, noindex = false, structuredData = [] } = Astro.props;
+const canonical = new URL(Astro.url.pathname, SITE_URL).href;
+const imageUrl = image ? new URL(image, SITE_URL).href : undefined;
+
+const graph = noindex
+  ? null
+  : {
+      '@context': 'https://schema.org',
+      '@graph': [
+        personNode(),
+        websiteNode(),
+        ...(person ? [professionalServiceNode(description)] : []),
+        ...structuredData,
+      ],
+    };
+---
+
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <title>{title}</title>
+    <meta name="description" content={description} />
+    <meta name="theme-color" content="#050814" />
+    {noindex ? <meta name="robots" content="noindex" /> : <link rel="canonical" href={canonical} />}
+    <link rel="icon" type="image/svg+xml" href="/favicon.svg" />
+    <link rel="preload" href="/fonts/Geist-Variable.woff2" as="font" type="font/woff2" crossorigin />
+    <meta property="og:type" content="website" />
+    <meta property="og:site_name" content={SITE_NAME} />
+    <meta property="og:locale" content="en_US" />
+    <meta property="og:title" content={title} />
+    <meta property="og:description" content={description} />
+    {!noindex && <meta property="og:url" content={canonical} />}
+    {imageUrl && <meta property="og:image" content={imageUrl} />}
+    {imageUrl && <meta property="og:image:width" content="1200" />}
+    {imageUrl && <meta property="og:image:height" content="630" />}
+    {imageUrl && <meta property="og:image:alt" content={`${SITE_NAME} — ${SITE_JOB_TITLE}`} />}
+    <meta name="twitter:card" content={imageUrl ? 'summary_large_image' : 'summary'} />
+    <meta name="twitter:title" content={title} />
+    <meta name="twitter:description" content={description} />
+    {imageUrl && <meta name="twitter:image" content={imageUrl} />}
+    {graph && <script type="application/ld+json" set:html={JSON.stringify(graph)} />}
+  </head>
+  <body>
+    <a class="skip-link" href="#main">Skip to content</a>
+    <SiteNav />
+    <main id="main">
+      <slot />
+    </main>
+    <SiteFooter />
+  </body>
+</html>

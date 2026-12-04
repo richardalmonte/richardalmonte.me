@@ -1,0 +1,61 @@
+---
+import { ABOUT_PARAGRAPHS, STACK_GROUPS } from '../../config/site';
+---
+
+<section class="section" id="about" aria-labelledby="about-title">
+  <div class="container about">
+    <div>
+      <h2 class="section__label" id="about-title">About</h2>
+      <div class="about__text">
+        {ABOUT_PARAGRAPHS.map((text) => <p class="prose">{text}</p>)}
+      </div>
+    </div>
+    <div class="stack">
+      {
+        STACK_GROUPS.map((group) => (
+          <div class="stack__group">
+            <h3>{group.label}</h3>
+            <ul class="chips">
+              {group.items.map((item) => (
+                <li class="chip">{item}</li>
+              ))}
+            </ul>
+          </div>
+        ))
+      }
+    </div>
+  </div>
+</section>
+
+<style>
+  .about {
+    display: grid;
+    gap: var(--space-12);
+    @media (min-width: 880px) {
+      grid-template-columns: 1fr 1fr;
+      gap: var(--space-16);
+    }
+  }
+
+  .about__text {
+    display: grid;
+    gap: var(--space-4);
+    margin-top: var(--space-6);
+  }
+
+  .stack {
+    display: grid;
+    gap: var(--space-6);
+    align-content: start;
+  }
+
+  .stack__group h3 {
+    margin-bottom: var(--space-3);
+    font-family: var(--font-mono);
+    font-size: 0.8125rem;
+    font-weight: 500;
+    text-transform: uppercase;
+    letter-spacing: 0.14em;
+    color: var(--muted);
+  }
+</style>
