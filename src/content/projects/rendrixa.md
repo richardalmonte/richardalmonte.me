@@ -4,26 +4,25 @@ slug: rendrixa
 tagline: The real-time 3D engine behind the Almonte Originals glove configurator.
 proves: I can give your products an interactive 3D configurator.
 ownership: own
-# TODO(Richard): confirm live status
+# TODO(Richard): confirm live status; add the stack, a cover screenshot and any technical details worth showing
 status: live
-stack: ["TypeScript", "Three.js"]
+stack: []
+highlights: ["Own 3D engine", "Formerly visi3d", "Powers Almonte Originals"]
 order: 3
 featured: true
 pairWith: almonte-originals
 accent: "#6366f1"
 ---
 
-The problem
+## The problem
 
-A 3D product configurator needs to run at 60 frames per second in the browser while letting customers rotate, zoom, and swap materials on a complex model. Most off-the-shelf engines are too heavy or too slow for a premium storefront.
+Selling a configurable product online takes more than a photo. Customers need a 3D view they can change themselves.
 
-What I built
+## What I built
 
-- Real-time 3D engine (formerly visi3d) powering the Almonte Originals glove configurator
-- GPU-accelerated rendering in the browser
-- Material and color swapping with live preview
-- Export of the configured product for quote generation
+- Rendrixa, my own real-time 3D engine, formerly named visi3d
+- The engine behind the custom glove configurator on Almonte Originals
 
-What this means for you
+## What this means for you
 
-Your products get an interactive, real-time 3D configurator that runs smoothly on any device, turning browsers into confident buyers.
+I can give your products an interactive 3D configurator. Rendrixa is built and owned by me, so the engine can be shaped around your product.

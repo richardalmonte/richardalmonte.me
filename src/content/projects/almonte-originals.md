@@ -1,29 +1,29 @@
 ---
 title: Almonte Originals
 slug: almonte-originals
-# TODO(Richard): confirm tagline wording and live status
+# TODO(Richard): confirm tagline wording and live status; add the storefront stack and a cover screenshot
 tagline: Premium baseball gloves, configured online.
 proves: I can build your premium storefront and product configurator.
 ownership: own
 status: live
-stack: ["TypeScript", "Three.js", "Odoo"]
+stack: ["Odoo"]
+highlights: ["3D glove configurator", "Request and quote flow", "Odoo backend"]
 order: 2
 featured: true
 pairWith: rendrixa
 accent: "#d97706"
 ---
 
-The problem
+## The problem
 
-Premium products sold online still feel like static catalogs. Customers can't explore materials, colors, or fit before buying, so confidence — and conversion — stay low.
+A premium, customizable product is hard to judge from static photos. Customers want to see their own configuration before they ask for it.
 
-What I built
+## What I built
 
-- Custom 3D glove configurator built with the Rendrixa engine
-- Real-time product configuration in the browser
-- Configuration produces a quote request handled through an Odoo backend
-- Premium storefront experience matched to the brand
+- A custom 3D configurator for gloves, powered by Rendrixa, my own 3D engine
+- A configuration that produces a request or quote
+- An Odoo backend that handles those requests
 
-What this means for you
+## What this means for you
 
-Your customers configure products interactively and buy with confidence, while you capture every configuration as a quote in your existing workflow.
+I can build your premium storefront and product configurator. Your customers design the product themselves, and each configuration reaches your backend as a request you can act on.
