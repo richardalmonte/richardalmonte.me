@@ -1,0 +1,76 @@
+---
+import '../styles/fonts.css';
+import '../styles/tokens.css';
+import '../styles/base.css';
+import SiteNav from '../components/site/SiteNav.astro';
+import SiteFooter from '../components/site/SiteFooter.astro';
+import {
+  BIO_PAGE_URL,
+  EMAIL_ADDRESS,
+  GITHUB_URL,
+  LINKEDIN_URL,
+  SITE_JOB_TITLE,
+  SITE_NAME,
+  SITE_URL,
+} from '../config/site';
+
+/** Props for the page shell. */
+interface Props {
+  /** Unique page title. */
+  title: string;
+  /** Unique meta description. */
+  description: string;
+  /** Absolute or root-relative Open Graph image (1200x630); omitted until one is generated. */
+  image?: string;
+  /** Adds the JSON-LD Person block (home only). */
+  person?: boolean;
+}
+
+const { title, description, image, person = false } = Astro.props;
+const canonical = new URL(Astro.url.pathname, SITE_URL).href;
+const imageUrl = image ? new URL(image, SITE_URL).href : undefined;
+
+const personLd = {
+  '@context': 'https://schema.org',
+  '@type': 'Person',
+  name: SITE_NAME,
+  url: SITE_URL,
+  jobTitle: SITE_JOB_TITLE,
+  sameAs: [GITHUB_URL, ...(LINKEDIN_URL ? [LINKEDIN_URL] : []), BIO_PAGE_URL],
+  ...(EMAIL_ADDRESS ? { email: EMAIL_ADDRESS } : {}),
+};
+---
+
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <title>{title}</title>
+    <meta name="description" content={description} />
+    <meta name="theme-color" content="#050814" />
+    <link rel="canonical" href={canonical} />
+    <link rel="icon" type="image/svg+xml" href="/favicon.svg" />
+    <link rel="preload" href="/fonts/Geist-Variable.woff2" as="font" type="font/woff2" crossorigin />
+    <meta property="og:type" content="website" />
+    <meta property="og:site_name" content={SITE_NAME} />
+    <meta property="og:locale" content="en_US" />
+    <meta property="og:title" content={title} />
+    <meta property="og:description" content={description} />
+    <meta property="og:url" content={canonical} />
+    {imageUrl && <meta property="og:image" content={imageUrl} />}
+    <meta name="twitter:card" content={imageUrl ? 'summary_large_image' : 'summary'} />
+    <meta name="twitter:title" content={title} />
+    <meta name="twitter:description" content={description} />
+    {imageUrl && <meta name="twitter:image" content={imageUrl} />}
+    {person && <script type="application/ld+json" set:html={JSON.stringify(personLd)} />}
+  </head>
+  <body>
+    <a class="skip-link" href="#main">Skip to content</a>
+    <SiteNav />
+    <main id="main">
+      <slot />
+    </main>
+    <SiteFooter />
+  </body>
+</html>

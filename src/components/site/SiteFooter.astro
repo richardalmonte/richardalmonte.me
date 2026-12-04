@@ -1,0 +1,48 @@
+---
+import { EMAIL_ADDRESS, GITHUB_URL, LINKEDIN_URL, SITE_NAME } from '../../config/site';
+
+const year = new Date().getFullYear();
+---
+
+<footer class="footer">
+  <div class="footer__inner container">
+    <p>© {year} {SITE_NAME} · Built with Astro · Hosted without trackers</p>
+    <ul class="footer__links">
+      {EMAIL_ADDRESS && <li><a href={`mailto:${EMAIL_ADDRESS}`}>Email</a></li>}
+      {LINKEDIN_URL && <li><a href={LINKEDIN_URL} rel="me noopener">LinkedIn</a></li>}
+      <li><a href={GITHUB_URL} rel="me noopener">GitHub</a></li>
+    </ul>
+  </div>
+</footer>
+
+<style>
+  .footer {
+    border-top: 1px solid var(--border);
+    padding-block: var(--space-8);
+    font-size: var(--text-small);
+    color: var(--muted);
+  }
+
+  .footer__inner {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    justify-content: space-between;
+    gap: var(--space-4);
+  }
+
+  .footer__links {
+    display: flex;
+    gap: var(--space-6);
+  }
+
+  .footer__links a {
+    color: var(--muted);
+    padding-block: var(--space-2);
+    display: inline-block;
+  }
+
+  .footer__links a:hover {
+    color: var(--text);
+  }
+</style>
