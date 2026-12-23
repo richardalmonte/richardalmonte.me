@@ -1,8 +1,8 @@
 ---
 title: Dugout
 slug: dugout
-tagline: Attendance and roster app for sports teams and their staff.
-proves: I can build the management tool your team or club actually needs.
+tagline: "An attendance app for sports teams that I designed, built and run, made to work without signal."
+proves: "Owner, admin and coach roles, designed around how a club works."
 ownership: own
 status: live
 url: https://dugout.richardalmonte.me
@@ -12,19 +12,41 @@ highlights: ["Granular roles", "PWA", "EU services"]
 cover: ../../assets/projects/dugout.png
 order: 4
 accent: "#fbbf24"
+seoTitle: "Building an offline team attendance app: the Dugout case study"
+seoDescription: "How I built Dugout: roll call that works offline, two layers of data isolation between clubs with PostgreSQL row-level security, .NET 10 and React."
+applicationCategory: SportsApplication
+published: 2026-12-04
+updated: 2026-12-23
 ---
 
-## The problem
+I designed, built and run [Dugout](https://dugout.richardalmonte.me/), an attendance app for sports teams and their staff. This page is about two hard parts: a roll call that works without signal, and keeping each club's data separate.
 
-Sports teams and their staff need to know who is attending and who is on the roster, in a tool made for how a club actually works.
+## The problem: roll call happens on the field
 
-## What I built
+A coach takes attendance on a phone, at the start of practice, with players arriving. The target I set is a 15-player roll call in 30 seconds or less. Every player starts unmarked, so nobody is counted as present by default. One tap switches between present and absent.
 
-- A .NET 10 Minimal API with a React and TypeScript PWA
-- Owner, admin and coach roles with granular permissions
-- A Docker deployment behind a Cloudflare Tunnel
-- EU services: Brevo and Sentry EU
+## A roll call that works offline
 
-## What this means for you
+1. Each change is saved on the phone in IndexedDB, in a queue.
+2. A sync worker sends the queue when the connection returns, waiting longer after each failure.
+3. Each request carries an idempotency key, so a repeated request is not applied twice.
 
-I can build the management tool your team or club actually needs. Roles and permissions are designed around your organisation.
+The coach sees when changes are still waiting to be sent.
+
+## Two barriers between one club and another
+
+The players can be minors, so one forgotten filter must not show a club's data to another club. The first barrier is in the application: Entity Framework Core filters every query by organisation. The second is in the database: PostgreSQL row-level security applies the same rule on its own, inside each transaction. Cost: every read must run in a transaction that declares the organisation, otherwise the database returns nothing. I prefer an empty page to a leak.
+
+## Collecting less data
+
+A player has a name, an optional nickname and jersey number, and the dates of joining and leaving. No birth date and no photo. Product analytics run without cookies.
+
+## Roles that follow a real club
+
+Owner, admin and coach, with granular permissions, because a club is not organised like a company.
+
+## How I check it
+
+The backend is .NET 10, the app is a React and TypeScript PWA. Integration tests run against a real PostgreSQL database. A dedicated set of tests creates two organisations and checks that one can never see the other's data.
+
+I use the same care for click data in [trckl.eu, my cookieless link shortener](/work/trckl/).

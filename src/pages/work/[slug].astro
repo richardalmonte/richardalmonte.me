@@ -1,5 +1,5 @@
 ---
-import { Image } from 'astro:assets';
+import { getImage, Image } from 'astro:assets';
 import { getCollection, render } from 'astro:content';
 import type { CollectionEntry } from 'astro:content';
 import Layout from '../../layouts/Layout.astro';
@@ -24,23 +24,30 @@ interface Props {
 }
 
 const { project, next } = Astro.props;
-const { title, tagline, proves, status, url, stack, highlights, accent, cover } = project.data;
+const { title, tagline, proves, status, url, stack, highlights, accent, cover, seoTitle, seoDescription, applicationCategory, published, updated } = project.data;
 const { Content } = await render(project);
-const description = proves ? `${tagline} ${proves}` : tagline;
+const description = seoDescription ?? (proves ? `${tagline} ${proves}` : tagline);
+const pageTitle = seoTitle ?? `${title} — case study | Richard Almonte`;
+/** Share card cropped from the cover, so each project has its own preview. */
+const shareImage = cover ? await getImage({ src: cover, width: 1200, height: 630, fit: 'cover', format: 'jpg' }) : undefined;
 const structuredData = caseStudyNodes({
+  headline: pageTitle,
   title,
   description,
   path: `/work/${project.data.slug}/`,
   liveUrl: url,
   image: cover?.src,
   stack,
+  applicationCategory,
+  published,
+  updated,
 });
 ---
 
-<Layout title={`${title} — case study | Richard Almonte`} description={description} structuredData={structuredData}>
+<Layout title={pageTitle} description={description} image={shareImage?.src} imageAlt={cover ? `${title} screenshot` : undefined} article={{ published, updated }} structuredData={structuredData}>
   <article class="case" style={accent ? `--project-accent: ${accent}` : undefined}>
     <div class="container">
-      <a class="case__back" href="/#work">← Selected work</a>
+      <a class="case__back" href="/#work">← All products</a>
 
       <header class="case__head">
         <div class="case__meta">
@@ -73,6 +80,17 @@ const structuredData = caseStudyNodes({
       <div class="case__body prose">
         <Content />
       </div>
+
+      {
+        updated && (
+          <p class="case__updated">
+            By <a href="/#about" rel="author">Richard Almonte</a> · Updated{' '}
+            <time datetime={updated.toISOString().slice(0, 10)}>
+              {updated.toLocaleDateString('en-GB', { month: 'long', year: 'numeric', timeZone: 'UTC' })}
+            </time>
+          </p>
+        )
+      }
 
       {
         highlights && highlights.length > 0 && (
@@ -142,6 +160,12 @@ const structuredData = caseStudyNodes({
     font-size: 1.25rem;
   }
 
+  .case__updated {
+    margin-top: var(--space-6);
+    color: var(--muted);
+    font-size: 0.875rem;
+  }
+
   .case__cover,
   .case__tile {
     width: 100%;
@@ -175,6 +199,13 @@ const structuredData = caseStudyNodes({
 
   .case__body :global(h2:first-child) {
     margin-top: 0;
+  }
+
+  .case__body :global(pre) {
+    margin-block: var(--space-4);
+    padding: var(--space-4);
+    border-radius: 8px;
+    font-size: 0.875rem;
   }
 
   .case__body :global(ul) {

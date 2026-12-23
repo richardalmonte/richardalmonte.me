@@ -29,8 +29,8 @@ export const PORTRAIT_URL: string | null = '/portrait.jpg';
 /** Career summary for the About section. */
 export const ABOUT_PARAGRAPHS: readonly string[] = [
   'I turn ideas into software that runs in production — and keeps running.',
-  "For more than a decade I've built backends, web platforms and internal tools for companies in manufacturing, automotive, energy and e-commerce. Today I'm a software engineer at PhotoSì.",
-  'I also launch my own products, so I know what it takes beyond the code: product decisions, design, hosting, privacy. That is what I bring to your project — one person who owns it from first sketch to launch.',
+  'I design, build and run my own products: cookieless link analytics, a 3D engine, tools for sports teams. I own each one from first sketch to production: product decisions, design, code, hosting and privacy.',
+  "For more than a decade I've also built backends, web platforms and internal tools for companies in manufacturing, automotive, energy and e-commerce. Today I'm a software engineer at PhotoSì.",
 ];
 
 /** Stack list grouped for the About section (confirmed in the design guidelines). */
@@ -40,34 +40,34 @@ export const STACK_GROUPS: readonly { label: string; items: readonly string[] }[
   { label: 'Infra', items: ['Docker', 'Kubernetes', 'CI/CD', 'Azure', 'AWS', 'Cloudflare', 'Oracle Cloud'] },
 ];
 
-/** One service offered to clients, with the case studies that prove it. */
-export interface Service {
-  /** Short service name, also used in structured data. */
+/** One kind of product Richard builds, with the projects that show it. */
+export interface FocusArea {
+  /** Short name of the area. */
   title: string;
   /** One-line description. */
   text: string;
-  /** Case studies shown as proof (slug of an own project). */
+  /** Projects shown as examples (slug of an own project). */
   proof: readonly { label: string; slug: string }[];
 }
 
-/** Services shown on the home page and published in the JSON-LD offer catalog. */
-export const SERVICES: readonly Service[] = [
+/** Product areas shown on the home page and in `llms.txt`. */
+export const FOCUS_AREAS: readonly FocusArea[] = [
   {
-    title: 'SaaS & web apps',
-    text: 'Subscriptions, dashboards, analytics, APIs — production-ready and EU-hosted.',
+    title: 'Privacy-first SaaS',
+    text: 'Subscriptions, dashboards, analytics and APIs, hosted in the EU.',
     proof: [{ label: 'trckl.eu', slug: 'trckl' }],
   },
   {
     title: 'E-commerce & 3D configurators',
-    text: 'Premium storefronts and real-time 3D product configurators.',
+    text: 'Storefronts where customers design the product themselves, in real-time 3D.',
     proof: [
       { label: 'Almonte Originals', slug: 'almonte-originals' },
       { label: 'Rendrixa', slug: 'rendrixa' },
     ],
   },
   {
-    title: 'Custom management tools',
-    text: 'Apps tailored to how your team or club actually works — roles, offline use, mobile-first.',
+    title: 'Tools for teams and clubs',
+    text: 'Attendance, rosters and scorekeeping, built around real roles and rules.',
     proof: [
       { label: 'Dugout', slug: 'dugout' },
       { label: 'Diamond Scribe', slug: 'diamond-scribe' },
@@ -87,5 +87,4 @@ export const KNOWS_ABOUT: readonly string[] = [
   'Privacy-first software',
 ];
 
-/** Where clients are served, published as JSON-LD `areaServed`. */
-export const AREA_SERVED: readonly string[] = ['Italy', 'Europe'];
+
