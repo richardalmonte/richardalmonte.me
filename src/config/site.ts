@@ -16,6 +16,13 @@ export const BIO_PAGE_URL = 'https://trckl.eu/page/richardalmonte';
 /** Contact email (confirmed, hosted on Zoho Mail). Rendered as a plain `mailto:` link. */
 export const EMAIL_ADDRESS: string | null = 'hello@richardalmonte.me';
 
+/**
+ * Direct contact endpoint. When set (a POST URL), the contact modal submits
+ * JSON directly to this URL. When `null`, the modal falls back to a pre-filled
+ * `mailto:` link plus copy-to-clipboard until a backend is chosen.
+ */
+export const CONTACT_ENDPOINT: string | null = null;
+
 /** LinkedIn profile (confirmed). */
 export const LINKEDIN_URL: string | null = 'https://www.linkedin.com/in/richardalmonte/';
 

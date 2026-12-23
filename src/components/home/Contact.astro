@@ -9,9 +9,12 @@ import { EMAIL_ADDRESS, GITHUB_URL, LINKEDIN_URL } from '../../config/site';
     <p class="prose">I build my own products, and I'm open to selected collaborations.</p>
     {
       EMAIL_ADDRESS ? (
-        <a class="contact__email" href={`mailto:${EMAIL_ADDRESS}`}>{EMAIL_ADDRESS}</a>
+        <>
+          <a class="contact__cta btn btn--primary" href={`mailto:${EMAIL_ADDRESS}`} data-contact-open>Start a conversation →</a>
+          <a class="contact__email" href={`mailto:${EMAIL_ADDRESS}`} data-contact-open>{EMAIL_ADDRESS}</a>
+        </>
       ) : (
-        <p class="contact__email contact__email--todo">TODO(Richard): email address</p>
+        <p class="contact__email contact__email--todo">Email address not set</p>
       )
     }
     <ul class="contact__links">
@@ -47,5 +50,9 @@ import { EMAIL_ADDRESS, GITHUB_URL, LINKEDIN_URL } from '../../config/site';
   .contact__links a {
     display: inline-block;
     padding-block: var(--space-2);
+  }
+
+  .contact__cta {
+    margin-top: var(--space-2);
   }
 </style>
