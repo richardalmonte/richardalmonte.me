@@ -23,8 +23,8 @@ export const LINKEDIN_URL: string | null = 'https://www.linkedin.com/in/richarda
 /** Third proof-strip item: professional software development since September 2014 (LinkedIn). */
 export const EXPERIENCE_LABEL = '12 years shipping software';
 
-/** TODO(Richard): square portrait, at least 800px, in `public/`. While `null` an "RA" initials avatar is shown. */
-export const PORTRAIT_URL: string | null = null;
+/** Square portrait, at least 800px, in `public/`. When `null` an "RA" initials avatar is shown. */
+export const PORTRAIT_URL: string | null = '/portrait.jpg';
 
 /** Career summary for the About section. */
 export const ABOUT_PARAGRAPHS: readonly string[] = [
