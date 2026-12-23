@@ -2,7 +2,7 @@
 title: LEAM Systems
 slug: leam-systems
 tagline: "Industrial lifting systems and overhead cranes, from design to maintenance. I build their website and sales tooling."
-proves: I can turn a B2B website into a lead pipeline your sales team actually uses.
+proves: "Quote requests reach their CRM already sorted by urgency."
 ownership: collaboration
 status: live
 url: https://leamsystems.com
@@ -11,6 +11,10 @@ stack: ["Next.js", "TypeScript", "Tailwind CSS", "Odoo CRM", "Brevo", "Gemini"]
 highlights: ["Qualified quote requests", "AI assistant", "10 internal tools"]
 cover: ../../assets/projects/leam-systems.png
 order: 6
+seoTitle: "LEAM Systems: website and quote requests wired into Odoo CRM"
+seoDescription: "How I built the LEAM Systems website: a three-step quote form that ranks requests by urgency and sends them to Odoo CRM, plus ten internal tools."
+published: 2026-12-04
+updated: 2026-12-23
 ---
 
 ## The client
@@ -26,6 +30,6 @@ LEAM Systems designs, installs and maintains overhead cranes and industrial lift
 - Ten internal tools behind the site for daily paperwork: quotes, price list, delivery notes, service reports and machinery inspections
 - Search and AI-assistant groundwork: structured data for the company and both locations, a sitemap and an `llms.txt`
 
-## What this means for you
+## What it changes
 
-Your website can do more than describe the company. It can qualify requests, sort them by urgency and put them where your team already works.
+The website does more than describe the company. It qualifies requests, sorts them by urgency and puts them where the team already works.

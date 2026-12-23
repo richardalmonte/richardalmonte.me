@@ -13,6 +13,16 @@ const projects = defineCollection({
       title: z.string(),
       slug: z.string(),
       tagline: z.string(),
+      /** Page title for search results; falls back to the project name. */
+      seoTitle: z.string().max(65).optional(),
+      /** Meta description for search results; falls back to the tagline. */
+      seoDescription: z.string().max(165).optional(),
+      /** schema.org application category; set only for projects that are software applications. */
+      applicationCategory: z.string().optional(),
+      /** First time the page was published. */
+      published: z.coerce.date().optional(),
+      /** Last time the page text was reviewed. */
+      updated: z.coerce.date().optional(),
       proves: z.string().optional(),
       ownership: z.enum(['own', 'collaboration']),
       status: z.enum(['live', 'beta', 'in-development']),

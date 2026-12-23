@@ -1,22 +1,22 @@
 ---
-import { SERVICES as services } from '../../config/site';
+import { FOCUS_AREAS as areas } from '../../config/site';
 ---
 
-<section class="section" id="services" aria-labelledby="services-title">
+<section class="section" id="focus" aria-labelledby="focus-title">
   <div class="container">
     <div class="section__head">
-      <p class="section__label">Services</p>
-      <h2 id="services-title">What I can build for you</h2>
+      <p class="section__label">Focus</p>
+      <h2 id="focus-title">What I build</h2>
     </div>
     <ul class="services">
       {
-        services.map((service) => (
+        areas.map((area) => (
           <li class="card service reveal">
-            <h3>{service.title}</h3>
-            <p>{service.text}</p>
+            <h3>{area.title}</h3>
+            <p>{area.text}</p>
             <p class="service__proof">
-              <span>Proof:</span>
-              {service.proof.map((p) => (
+              <span>See:</span>
+              {area.proof.map((p) => (
                 <a href={`/work/${p.slug}/`}>{p.label} →</a>
               ))}
             </p>

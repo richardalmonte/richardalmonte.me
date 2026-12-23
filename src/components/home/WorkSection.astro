@@ -16,7 +16,7 @@ const collaborations = projects.filter((p) => p.data.ownership === 'collaboratio
 <section class="section" id="work" aria-labelledby="work-title">
   <div class="container">
     <div class="section__head">
-      <h2 class="section__label" id="work-title">Selected work</h2>
+      <h2 class="section__label" id="work-title">Products</h2>
     </div>
 
     <div class="work">
@@ -48,7 +48,7 @@ const collaborations = projects.filter((p) => p.data.ownership === 'collaboratio
       {
         collaborations.length > 0 && (
           <div class="collab reveal">
-            <h3 class="collab__title">Collaborations</h3>
+            <h3 class="collab__title">Selected collaborations</h3>
             <div class="grid">
               {collaborations.map((project) => (
                 <ProjectCard project={project} />

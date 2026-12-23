@@ -1,12 +1,10 @@
 import {
-  AREA_SERVED,
   BIO_PAGE_URL,
   EMAIL_ADDRESS,
   GITHUB_URL,
   KNOWS_ABOUT,
   LINKEDIN_URL,
   PORTRAIT_URL,
-  SERVICES,
   SITE_JOB_TITLE,
   SITE_NAME,
   SITE_URL,
@@ -19,7 +17,7 @@ export type LdNode = Record<string, unknown>;
 export const LD_ID = {
   person: `${SITE_URL}/#person`,
   website: `${SITE_URL}/#website`,
-  service: `${SITE_URL}/#service`,
+  profile: `${SITE_URL}/#profile`,
 } as const;
 
 /** Absolute URL on the canonical origin. */
@@ -53,31 +51,24 @@ export function websiteNode(): LdNode {
   };
 }
 
-/** Freelance services with their offer catalog (home page). */
-export function professionalServiceNode(description: string): LdNode {
+/** The home page as Richard's profile. */
+export function profilePageNode(description: string): LdNode {
   return {
-    '@type': 'ProfessionalService',
-    '@id': LD_ID.service,
-    name: `${SITE_NAME} — software development`,
+    '@type': 'ProfilePage',
+    '@id': LD_ID.profile,
     url: SITE_URL,
+    name: SITE_NAME,
     description,
-    image: abs('/og.jpg'),
-    founder: { '@id': LD_ID.person },
-    ...(EMAIL_ADDRESS ? { email: `mailto:${EMAIL_ADDRESS}` } : {}),
-    areaServed: AREA_SERVED.map((name) => ({ '@type': 'Place', name })),
-    hasOfferCatalog: {
-      '@type': 'OfferCatalog',
-      name: 'Services',
-      itemListElement: SERVICES.map((s) => ({
-        '@type': 'Offer',
-        itemOffered: { '@type': 'Service', name: s.title, description: s.text, provider: { '@id': LD_ID.person } },
-      })),
-    },
+    mainEntity: { '@id': LD_ID.person },
+    isPartOf: { '@id': LD_ID.website },
+    inLanguage: 'en',
   };
 }
 
 /** Input for a case study's structured data. */
 export interface CaseStudyLd {
+  /** Headline of the article (the page title in search results). */
+  headline: string;
   title: string;
   description: string;
   /** Root-relative path of the case study page. */
@@ -87,30 +78,50 @@ export interface CaseStudyLd {
   /** Root-relative or absolute cover image URL. */
   image?: string;
   stack: readonly string[];
+  /** schema.org application category; its presence makes the node a `SoftwareApplication`. */
+  applicationCategory?: string;
+  /** First publication date of the page. */
+  published?: Date;
+  /** Last review date of the page. */
+  updated?: Date;
 }
 
-/** `CreativeWork` plus `BreadcrumbList` for a case study page. */
+/** `Article` by Richard about a product node, plus `BreadcrumbList`, for a case study page. */
 export function caseStudyNodes(cs: CaseStudyLd): LdNode[] {
   const url = abs(cs.path);
   return [
     {
-      '@type': 'CreativeWork',
-      '@id': `${url}#work`,
-      name: cs.title,
+      '@type': 'Article',
+      '@id': `${url}#article`,
+      headline: cs.headline,
       description: cs.description,
       url,
-      ...(cs.liveUrl ? { sameAs: cs.liveUrl } : {}),
+      mainEntityOfPage: url,
       ...(cs.image ? { image: abs(cs.image) } : {}),
       ...(cs.stack.length > 0 ? { keywords: cs.stack.join(', ') } : {}),
-      creator: { '@id': LD_ID.person },
+      ...(cs.published ? { datePublished: cs.published.toISOString().slice(0, 10) } : {}),
+      ...(cs.updated ? { dateModified: cs.updated.toISOString().slice(0, 10) } : {}),
+      author: { '@id': LD_ID.person },
+      publisher: { '@id': LD_ID.person },
+      about: { '@id': `${url}#work` },
       isPartOf: { '@id': LD_ID.website },
       inLanguage: 'en',
+    },
+    {
+      ...(cs.applicationCategory
+        ? { '@type': 'SoftwareApplication', applicationCategory: cs.applicationCategory, operatingSystem: 'Web' }
+        : { '@type': 'CreativeWork' }),
+      '@id': `${url}#work`,
+      name: cs.title,
+      url: cs.liveUrl ?? url,
+      subjectOf: { '@id': `${url}#article` },
+      creator: { '@id': LD_ID.person },
     },
     {
       '@type': 'BreadcrumbList',
       itemListElement: [
         { '@type': 'ListItem', position: 1, name: 'Home', item: abs('/') },
-        { '@type': 'ListItem', position: 2, name: 'Work', item: abs('/#work') },
+        { '@type': 'ListItem', position: 2, name: 'Products', item: abs('/#work') },
         { '@type': 'ListItem', position: 3, name: cs.title, item: url },
       ],
     },

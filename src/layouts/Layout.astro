@@ -5,7 +5,7 @@ import '../styles/base.css';
 import SiteNav from '../components/site/SiteNav.astro';
 import SiteFooter from '../components/site/SiteFooter.astro';
 import { SITE_JOB_TITLE, SITE_NAME, SITE_URL } from '../config/site';
-import { personNode, professionalServiceNode, websiteNode, type LdNode } from '../lib/structured-data';
+import { personNode, profilePageNode, websiteNode, type LdNode } from '../lib/structured-data';
 
 /** Props for the page shell. */
 interface Props {
@@ -15,15 +15,19 @@ interface Props {
   description: string;
   /** Absolute or root-relative Open Graph image (1200x630); defaults to the site-wide card. */
   image?: string;
-  /** Adds the JSON-LD ProfessionalService block with the offer catalog (home only). */
+  /** Alternative text of the Open Graph image; defaults to the name and job title. */
+  imageAlt?: string;
+  /** Adds the JSON-LD ProfilePage block (home only). */
   person?: boolean;
+  /** Dates of an article page; switches og:type from website to article. */
+  article?: { published?: Date; updated?: Date };
   /** Extra JSON-LD nodes for this page (e.g. a case study and its breadcrumb). */
   structuredData?: LdNode[];
   /** Marks the page noindex and drops canonical/og:url (e.g. 404). */
   noindex?: boolean;
 }
 
-const { title, description, image = '/og.jpg', person = false, noindex = false, structuredData = [] } = Astro.props;
+const { title, description, image = '/og.jpg', imageAlt = `${SITE_NAME} — ${SITE_JOB_TITLE}`, person = false, article, noindex = false, structuredData = [] } = Astro.props;
 const canonical = new URL(Astro.url.pathname, SITE_URL).href;
 const imageUrl = image ? new URL(image, SITE_URL).href : undefined;
 
@@ -34,7 +38,7 @@ const graph = noindex
       '@graph': [
         personNode(),
         websiteNode(),
-        ...(person ? [professionalServiceNode(description)] : []),
+        ...(person ? [profilePageNode(description)] : []),
         ...structuredData,
       ],
     };
@@ -53,16 +57,18 @@ const graph = noindex
     <link rel="icon" type="image/svg+xml" href="/favicon.svg" />
     <link rel="apple-touch-icon" href="/apple-touch-icon.png" />
     <link rel="preload" href="/fonts/Geist-Variable.woff2" as="font" type="font/woff2" crossorigin />
-    <meta property="og:type" content="website" />
+    <meta property="og:type" content={article ? 'article' : 'website'} />
     <meta property="og:site_name" content={SITE_NAME} />
     <meta property="og:locale" content="en_US" />
+    {article?.published && <meta property="article:published_time" content={article.published.toISOString()} />}
+    {article?.updated && <meta property="article:modified_time" content={article.updated.toISOString()} />}
     <meta property="og:title" content={title} />
     <meta property="og:description" content={description} />
     {!noindex && <meta property="og:url" content={canonical} />}
     {imageUrl && <meta property="og:image" content={imageUrl} />}
     {imageUrl && <meta property="og:image:width" content="1200" />}
     {imageUrl && <meta property="og:image:height" content="630" />}
-    {imageUrl && <meta property="og:image:alt" content={`${SITE_NAME} — ${SITE_JOB_TITLE}`} />}
+    {imageUrl && <meta property="og:image:alt" content={imageAlt} />}
     <meta name="twitter:card" content={imageUrl ? 'summary_large_image' : 'summary'} />
     <meta name="twitter:title" content={title} />
     <meta name="twitter:description" content={description} />
