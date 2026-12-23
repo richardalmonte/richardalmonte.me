@@ -1,0 +1,1098 @@
+---
+import { CONTACT_ENDPOINT, EMAIL_ADDRESS } from '../../config/site';
+import {
+  CONTACT_TOPICS,
+  CONTEXT_OPTIONS,
+  TIMELINES,
+  type ContactTopic,
+  type ContactTimeline,
+} from '../../lib/contact-lead';
+
+/** Props for the contact modal. */
+interface Props {
+  /** Whether the modal is rendered (only when an email address is configured). */
+  enabled?: boolean;
+}
+
+const { enabled = true } = Astro.props;
+const showModal = enabled && EMAIL_ADDRESS != null;
+---
+
+{showModal && (
+  <dialog
+    id="contact-modal"
+    class="contact-modal"
+    aria-labelledby="contact-modal-title"
+  >
+    <div class="contact-modal__panel">
+      <button
+        type="button"
+        class="contact-modal__close"
+        data-contact-close
+        aria-label="Close contact dialog"
+      >
+        <span aria-hidden="true">×</span>
+      </button>
+
+      <header class="contact-modal__header">
+        <p class="section__label contact-modal__eyebrow">Contact</p>
+        <h2 id="contact-modal-title" class="contact-modal__title">Start a conversation</h2>
+        <p class="contact-modal__subtitle">
+          A quick 3-step note so I know what you have in mind before we talk.
+        </p>
+      </header>
+
+      <div class="contact-modal__progress" aria-live="polite">
+        <div class="contact-modal__bar" aria-hidden="true">
+          <span class="contact-modal__fill" style="--progress: 33"></span>
+        </div>
+        <span class="contact-modal__step" data-step-counter>01 / 03</span>
+      </div>
+
+      <!-- Step 1: Topic -->
+      <section class="contact-modal__step-panel" data-step="1">
+        <p class="contact-modal__step-label">What brings you here?</p>
+        <ul class="contact-modal__topics" role="radiogroup" aria-label="Contact topic">
+          {Object.entries(CONTACT_TOPICS).map(([key, topic]) => (
+            <li>
+              <button
+                type="button"
+                class="contact-modal__topic-card"
+                data-topic={key as ContactTopic}
+                role="radio"
+                aria-checked="false"
+              >
+                <span class="contact-modal__topic-title">{topic.label}</span>
+                <span class="contact-modal__topic-desc">{topic.description}</span>
+              </button>
+            </li>
+          ))}
+        </ul>
+      </section>
+
+      <!-- Step 2: Adaptive context + timeline -->
+      <section class="contact-modal__step-panel" data-step="2" hidden>
+        <div class="contact-modal__group">
+          <p class="contact-modal__step-label" id="contact-modal-context-label">A bit of context</p>
+          {Object.entries(CONTEXT_OPTIONS)
+            .filter(([, options]) => options.length > 0)
+            .map(([topicKey, options]) => (
+              <ul
+                class="contact-modal__chips"
+                data-context-group={topicKey}
+                role="radiogroup"
+                aria-labelledby="contact-modal-context-label"
+                hidden
+              >
+                {options.map((opt) => (
+                  <li>
+                    <button
+                      type="button"
+                      class="contact-modal__chip-button"
+                      data-context={opt}
+                      role="radio"
+                      aria-checked="false"
+                    >
+                      {opt}
+                    </button>
+                  </li>
+                ))}
+              </ul>
+            ))}
+          <div class="contact-modal__context-input" data-context-input-wrap hidden>
+            <label class="contact-modal__label" for="contact-modal-context-text">
+              Short topic <span class="contact-modal__optional">(optional)</span>
+            </label>
+            <input
+              type="text"
+              class="contact-modal__input"
+              id="contact-modal-context-text"
+              maxlength="120"
+              placeholder="e.g. a quick question or introduction"
+            />
+          </div>
+          <p class="contact-modal__error" data-error-context hidden>Pick one option to continue.</p>
+        </div>
+
+        <div class="contact-modal__group">
+          <p class="contact-modal__step-label" id="contact-modal-timeline-label">Timeline</p>
+          <ul
+            class="contact-modal__chips"
+            data-timeline-chips
+            role="radiogroup"
+            aria-labelledby="contact-modal-timeline-label"
+          >
+            {Object.entries(TIMELINES).map(([key, label]) => (
+              <li>
+                <button
+                  type="button"
+                  class="contact-modal__chip-button"
+                  data-timeline={key as ContactTimeline}
+                  role="radio"
+                  aria-checked="false"
+                >
+                  {label}
+                </button>
+              </li>
+            ))}
+          </ul>
+          <p class="contact-modal__error" data-error-timeline hidden>Pick a timeline to continue.</p>
+        </div>
+
+        <div class="contact-modal__actions">
+          <button type="button" class="btn btn--secondary" data-step-back="1">← Back</button>
+          <button type="button" class="btn btn--primary" data-step-continue>Continue →</button>
+        </div>
+      </section>
+
+      <!-- Step 3: Details -->
+      <section class="contact-modal__step-panel" data-step="3" hidden>
+        <form class="contact-modal__form" id="contact-modal-form" novalidate>
+          <p class="contact-modal__step-label">Your details</p>
+
+          <div class="contact-modal__row">
+            <div class="contact-modal__field">
+              <label class="contact-modal__label" for="contact-modal-name">
+                Name <span class="contact-modal__required" aria-hidden="true">*</span>
+              </label>
+              <input
+                type="text"
+                class="contact-modal__input"
+                id="contact-modal-name"
+                name="name"
+                autocomplete="name"
+                maxlength="120"
+                required
+              />
+            </div>
+
+            <div class="contact-modal__field">
+              <label class="contact-modal__label" for="contact-modal-email">
+                Email <span class="contact-modal__required" aria-hidden="true">*</span>
+              </label>
+              <input
+                type="email"
+                class="contact-modal__input"
+                id="contact-modal-email"
+                name="email"
+                autocomplete="email"
+                maxlength="254"
+                required
+              />
+            </div>
+          </div>
+
+          <div class="contact-modal__field">
+            <label class="contact-modal__label" for="contact-modal-company">
+              Company or project <span class="contact-modal__optional">(optional)</span>
+            </label>
+            <input
+              type="text"
+              class="contact-modal__input"
+              id="contact-modal-company"
+              name="company"
+              autocomplete="organization"
+              maxlength="120"
+            />
+          </div>
+
+          <div class="contact-modal__field">
+            <label class="contact-modal__label" for="contact-modal-message">
+              Message <span class="contact-modal__required" aria-hidden="true">*</span>
+            </label>
+            <textarea
+              class="contact-modal__textarea"
+              id="contact-modal-message"
+              name="message"
+              rows="3"
+              maxlength="2000"
+              required
+              placeholder="What are you building, or what would you like to discuss?"
+            ></textarea>
+          </div>
+
+          <!-- Honeypot: hidden from humans, traps automated bots. -->
+          <input
+            type="text"
+            name="website"
+            tabindex="-1"
+            autocomplete="off"
+            aria-hidden="true"
+            class="contact-modal__honeypot"
+          />
+
+          <label class="contact-modal__consent" for="contact-modal-consent">
+            <input
+              type="checkbox"
+              class="contact-modal__checkbox"
+              id="contact-modal-consent"
+              name="consent"
+              required
+            />
+            <span class="contact-modal__consent-label">
+              I agree to send these details to Richard Almonte so he can reply.
+            </span>
+          </label>
+
+          <p class="contact-modal__error" data-error-form hidden>
+            Please fill in the required fields and confirm consent.
+          </p>
+
+          <div class="contact-modal__actions">
+            <button type="button" class="btn btn--secondary" data-step-back="2">← Back</button>
+            <button type="submit" class="btn btn--primary" data-contact-submit>
+              {CONTACT_ENDPOINT ? 'Send message →' : 'Prepare email →'}
+            </button>
+          </div>
+
+          {!CONTACT_ENDPOINT && (
+            <p class="contact-modal__fallback-note">
+              Direct form delivery is being connected — submitting prepares a pre-filled email you can open or copy.
+            </p>
+          )}
+        </form>
+      </section>
+
+      <!-- Step 4: Confirmation / mailto handoff -->
+      <section class="contact-modal__step-panel contact-modal__ready" data-step="4" hidden>
+        <p class="contact-modal__step-label" data-ready-eyebrow>Ready to send</p>
+        <h3 class="contact-modal__ready-title" data-ready-title>Your message is ready</h3>
+
+        <div class="contact-modal__summary">
+          <span class="contact-modal__badge" data-badge-topic>—</span>
+          <span class="contact-modal__badge" data-badge-context hidden>—</span>
+          <span class="contact-modal__badge" data-badge-timeline>—</span>
+          <span class="contact-modal__badge contact-modal__badge--priority" data-badge-priority>—</span>
+        </div>
+
+        <p class="contact-modal__subtitle contact-modal__ready-hint" data-ready-hint>
+          Open your email app with everything pre-filled, or copy the message and send it from anywhere.
+        </p>
+
+        <div class="contact-modal__ready-actions" data-ready-fallback>
+          <a class="btn btn--primary contact-modal__mailto" data-mailto-link href="#">
+            Open in email app ↗
+          </a>
+          <div class="contact-modal__copy-group">
+            <button type="button" class="btn btn--secondary" data-contact-copy>Copy message</button>
+            <button type="button" class="btn btn--secondary" data-contact-restart>Start over</button>
+          </div>
+        </div>
+
+        <div class="contact-modal__ready-actions" data-ready-sent hidden>
+          <button type="button" class="btn btn--primary" data-contact-close>Done</button>
+          <button type="button" class="btn btn--secondary" data-contact-restart>Send another</button>
+        </div>
+      </section>
+    </div>
+  </dialog>
+)}
+
+{showModal && (
+  <script>
+    import { CONTACT_ENDPOINT } from '../../config/site';
+    import {
+      CONTACT_TOPICS,
+      TIMELINES,
+      CONTACT_EMAIL,
+      type ContactTopic,
+      type ContactTimeline,
+      type ContactLeadData,
+      classifyLead,
+      buildMailtoPayload,
+    } from '../../lib/contact-lead';
+
+    (function () {
+      const dialog = document.getElementById('contact-modal') as HTMLDialogElement | null;
+      if (!dialog) return;
+
+      const $ = <T extends Element = HTMLElement>(sel: string) => dialog.querySelector<T>(sel);
+      const $$ = <T extends Element = HTMLElement>(sel: string) => Array.from(dialog.querySelectorAll<T>(sel));
+
+      const panels = $$<HTMLElement>('.contact-modal__step-panel');
+      const progressBar = $<HTMLElement>('.contact-modal__fill');
+      const stepCounter = $<HTMLElement>('[data-step-counter]');
+      const topicCards = $$<HTMLButtonElement>('[data-topic]');
+      const contextGroups = $$<HTMLElement>('[data-context-group]');
+      const contextButtons = $$<HTMLButtonElement>('[data-context]');
+      const contextInputWrap = $<HTMLElement>('[data-context-input-wrap]');
+      const contextTextInput = $<HTMLInputElement>('#contact-modal-context-text');
+      const timelineButtons = $$<HTMLButtonElement>('[data-timeline]');
+      const errorContext = $<HTMLElement>('[data-error-context]');
+      const errorTimeline = $<HTMLElement>('[data-error-timeline]');
+      const errorForm = $<HTMLElement>('[data-error-form]');
+      const form = $<HTMLFormElement>('#contact-modal-form');
+      const submitBtn = $<HTMLButtonElement>('[data-contact-submit]');
+      const copyBtn = $<HTMLButtonElement>('[data-contact-copy]');
+      const mailtoLink = $<HTMLAnchorElement>('[data-mailto-link]');
+      const readyEyebrow = $<HTMLElement>('[data-ready-eyebrow]');
+      const readyTitle = $<HTMLElement>('[data-ready-title]');
+      const readyHint = $<HTMLElement>('[data-ready-hint]');
+      const readyFallback = $<HTMLElement>('[data-ready-fallback]');
+      const readySent = $<HTMLElement>('[data-ready-sent]');
+      const badgeTopic = $<HTMLElement>('[data-badge-topic]');
+      const badgeContext = $<HTMLElement>('[data-badge-context]');
+      const badgeTimeline = $<HTMLElement>('[data-badge-timeline]');
+      const badgePriority = $<HTMLElement>('[data-badge-priority]');
+
+      const EMAIL_RE = /^[^\s@]+@[^\s@]+\.[^\s@]+$/;
+
+      let currentStep = 1;
+      let selectedTopic: ContactTopic | null = null;
+      let selectedContext = '';
+      let selectedTimeline: ContactTimeline | null = null;
+      let isSubmitting = false;
+      let copyText = '';
+      let lastTrigger: HTMLElement | null = null;
+
+      function showStep(step: number) {
+        currentStep = step;
+        panels.forEach((panel) => {
+          panel.hidden = Number(panel.dataset.step) !== step;
+        });
+
+        const progress = step === 1 ? 33 : step === 2 ? 66 : 100;
+        if (progressBar) progressBar.style.setProperty('--progress', String(progress));
+        if (stepCounter) stepCounter.textContent = step <= 3 ? `0${step} / 03` : 'DONE';
+
+        const activePanel = dialog.querySelector<HTMLElement>(`[data-step="${step}"]`);
+        if (activePanel) activePanel.scrollTop = 0;
+
+        const firstFocus = activePanel?.querySelector<HTMLElement>(
+          'button:not([disabled]), input:not([type="hidden"]):not(.contact-modal__honeypot), textarea, a[href]',
+        );
+        firstFocus?.focus({ preventScroll: true });
+      }
+
+      function renderContextStep() {
+        if (!contextInputWrap || !contextTextInput || !selectedTopic) return;
+
+        contextButtons.forEach((btn) => {
+          btn.setAttribute('aria-checked', 'false');
+          btn.classList.remove('contact-modal__chip-button--selected');
+        });
+
+        if (selectedTopic === 'other') {
+          contextGroups.forEach((group) => {
+            group.hidden = true;
+          });
+          contextInputWrap.hidden = false;
+          selectedContext = contextTextInput.value.trim();
+        } else {
+          contextInputWrap.hidden = true;
+          contextTextInput.value = '';
+          selectedContext = '';
+          contextGroups.forEach((group) => {
+            group.hidden = group.dataset.contextGroup !== selectedTopic;
+          });
+        }
+
+        if (errorContext) errorContext.hidden = true;
+        if (errorTimeline) errorTimeline.hidden = true;
+      }
+
+      function resetState() {
+        selectedTopic = null;
+        selectedContext = '';
+        selectedTimeline = null;
+        isSubmitting = false;
+        copyText = '';
+
+        topicCards.forEach((card) => {
+          card.setAttribute('aria-checked', 'false');
+          card.classList.remove('contact-modal__topic-card--selected');
+        });
+        contextGroups.forEach((group) => {
+          group.hidden = true;
+        });
+        contextButtons.forEach((btn) => {
+          btn.setAttribute('aria-checked', 'false');
+          btn.classList.remove('contact-modal__chip-button--selected');
+        });
+        timelineButtons.forEach((btn) => {
+          btn.setAttribute('aria-checked', 'false');
+          btn.classList.remove('contact-modal__chip-button--selected');
+        });
+        if (contextTextInput) contextTextInput.value = '';
+        if (errorContext) errorContext.hidden = true;
+        if (errorTimeline) errorTimeline.hidden = true;
+        if (errorForm) errorForm.hidden = true;
+        if (copyBtn) copyBtn.textContent = 'Copy message';
+        form?.reset();
+      }
+
+      function openModal(trigger?: HTMLElement | null) {
+        lastTrigger = trigger ?? null;
+        resetState();
+        showStep(1);
+        document.body.style.overflow = 'hidden';
+        if (typeof dialog.showModal === 'function') dialog.showModal();
+        else dialog.setAttribute('open', '');
+      }
+
+      function closeModal() {
+        if (dialog.open) {
+          if (typeof dialog.close === 'function') dialog.close();
+          else dialog.removeAttribute('open');
+        }
+        document.body.style.overflow = '';
+        lastTrigger?.focus({ preventScroll: true });
+      }
+
+      function showConfirmation(data: ContactLeadData, mode: 'sent' | 'fallback' | 'error-fallback') {
+        const classification = classifyLead({ topic: data.topic, timeline: data.timeline });
+        const { subject, body, mailtoUrl } = buildMailtoPayload(data, CONTACT_EMAIL);
+
+        copyText = `To: ${CONTACT_EMAIL}\nSubject: ${subject}\n\n${body}`;
+        if (mailtoLink) mailtoLink.href = mailtoUrl;
+
+        if (badgeTopic) badgeTopic.textContent = CONTACT_TOPICS[data.topic].label;
+        if (badgeContext) {
+          badgeContext.hidden = !data.context;
+          badgeContext.textContent = data.context;
+        }
+        if (badgeTimeline) badgeTimeline.textContent = TIMELINES[data.timeline];
+        if (badgePriority) {
+          const band = classification.priority.charAt(0).toUpperCase() + classification.priority.slice(1);
+          badgePriority.textContent = `Priority: ${band}`;
+          badgePriority.dataset.priority = classification.priority;
+        }
+
+        const isSent = mode === 'sent';
+        if (readyEyebrow) readyEyebrow.textContent = isSent ? 'Sent' : 'Ready to send';
+        if (readyTitle) {
+          readyTitle.textContent = isSent
+            ? 'Thanks — message sent'
+            : mode === 'error-fallback'
+              ? 'Could not reach the server'
+              : 'Your email is ready';
+        }
+        if (readyHint) {
+          readyHint.textContent = isSent
+            ? "I've received your note and will reply soon."
+            : 'Open your email app with everything pre-filled, or copy the message and send it from anywhere.';
+        }
+        if (readyFallback) readyFallback.hidden = isSent;
+        if (readySent) readySent.hidden = !isSent;
+        if (copyBtn) copyBtn.textContent = 'Copy message';
+
+        showStep(4);
+      }
+
+      // --- Event listeners ---
+
+      topicCards.forEach((card) => {
+        card.addEventListener('click', () => {
+          const topic = card.dataset.topic as ContactTopic | undefined;
+          if (!topic) return;
+          selectedTopic = topic;
+          topicCards.forEach((c) => {
+            const active = c === card;
+            c.setAttribute('aria-checked', String(active));
+            c.classList.toggle('contact-modal__topic-card--selected', active);
+          });
+          renderContextStep();
+          showStep(2);
+        });
+      });
+
+      contextButtons.forEach((btn) => {
+        btn.addEventListener('click', () => {
+          selectedContext = btn.dataset.context ?? '';
+          contextButtons.forEach((b) => {
+            const active = b === btn;
+            b.setAttribute('aria-checked', String(active));
+            b.classList.toggle('contact-modal__chip-button--selected', active);
+          });
+          if (errorContext) errorContext.hidden = true;
+        });
+      });
+
+      contextTextInput?.addEventListener('input', () => {
+        if (selectedTopic === 'other') {
+          selectedContext = contextTextInput.value.trim();
+        }
+      });
+
+      timelineButtons.forEach((btn) => {
+        btn.addEventListener('click', () => {
+          const tl = btn.dataset.timeline as ContactTimeline | undefined;
+          if (!tl) return;
+          selectedTimeline = tl;
+          timelineButtons.forEach((b) => {
+            const active = b === btn;
+            b.setAttribute('aria-checked', String(active));
+            b.classList.toggle('contact-modal__chip-button--selected', active);
+          });
+          if (errorTimeline) errorTimeline.hidden = true;
+        });
+      });
+
+      dialog.addEventListener('click', (ev) => {
+        const target = ev.target as Element;
+        if (target === dialog) {
+          closeModal();
+          return;
+        }
+        if (target.closest('[data-contact-close]')) {
+          closeModal();
+          return;
+        }
+        const backBtn = target.closest<HTMLButtonElement>('[data-step-back]');
+        if (backBtn) {
+          showStep(Number(backBtn.dataset.stepBack) || 1);
+          return;
+        }
+        if (target.closest('[data-contact-restart]')) {
+          resetState();
+          showStep(1);
+          return;
+        }
+        if (target.closest('[data-step-continue]')) {
+          const needsContext = selectedTopic !== 'other';
+          const missingContext = needsContext && !selectedContext;
+          const missingTimeline = !selectedTimeline;
+          if (errorContext) errorContext.hidden = !missingContext;
+          if (errorTimeline) errorTimeline.hidden = !missingTimeline;
+          if (missingContext || missingTimeline) {
+            if (missingContext) {
+              const activeGroup = contextGroups.find((group) => !group.hidden);
+              activeGroup?.querySelector<HTMLElement>('button')?.focus();
+            } else {
+              timelineButtons[0]?.focus();
+            }
+            return;
+          }
+          showStep(3);
+        }
+      });
+
+      dialog.addEventListener('close', () => {
+        document.body.style.overflow = '';
+      });
+
+      form?.addEventListener('submit', async (ev) => {
+        ev.preventDefault();
+        if (isSubmitting || !selectedTopic || !selectedTimeline) return;
+
+        const formData = new FormData(form);
+        const honeypot = String(formData.get('website') ?? '').trim();
+        if (honeypot) {
+          closeModal();
+          return;
+        }
+
+        const name = String(formData.get('name') ?? '').trim();
+        const email = String(formData.get('email') ?? '').trim();
+        const company = String(formData.get('company') ?? '').trim() || undefined;
+        const message = String(formData.get('message') ?? '').trim();
+        const consent = formData.get('consent') === 'on';
+
+        if (!name || !EMAIL_RE.test(email) || !message || !consent) {
+          if (errorForm) errorForm.hidden = false;
+          return;
+        }
+        if (errorForm) errorForm.hidden = true;
+
+        const data: ContactLeadData = {
+          topic: selectedTopic,
+          context: selectedContext,
+          timeline: selectedTimeline,
+          name,
+          email,
+          company,
+          message,
+        };
+
+        if (!CONTACT_ENDPOINT) {
+          showConfirmation(data, 'fallback');
+          return;
+        }
+
+        isSubmitting = true;
+        if (submitBtn) {
+          submitBtn.disabled = true;
+          submitBtn.textContent = 'Sending…';
+        }
+
+        try {
+          const classification = classifyLead({ topic: data.topic, timeline: data.timeline });
+          const res = await fetch(CONTACT_ENDPOINT, {
+            method: 'POST',
+            headers: { 'Content-Type': 'application/json' },
+            body: JSON.stringify({
+              ...data,
+              priority: classification.priority,
+              score: classification.score,
+              pagePath: window.location.pathname,
+            }),
+          });
+          if (!res.ok) throw new Error('Request rejected');
+          showConfirmation(data, 'sent');
+        } catch {
+          showConfirmation(data, 'error-fallback');
+        } finally {
+          isSubmitting = false;
+          if (submitBtn) {
+            submitBtn.disabled = false;
+            submitBtn.textContent = 'Send message →';
+          }
+        }
+      });
+
+      copyBtn?.addEventListener('click', async () => {
+        if (!copyText) return;
+        try {
+          await navigator.clipboard.writeText(copyText);
+          copyBtn.textContent = 'Copied!';
+          window.setTimeout(() => {
+            copyBtn.textContent = 'Copy message';
+          }, 1800);
+        } catch {
+          // Clipboard API unavailable in this context.
+        }
+      });
+
+      document.addEventListener('click', (ev) => {
+        if (ev.metaKey || ev.ctrlKey || ev.shiftKey || ev.altKey || ev.button !== 0) return;
+        const trigger = (ev.target as Element).closest<HTMLElement>('[data-contact-open]');
+        if (!trigger) return;
+        ev.preventDefault();
+        openModal(trigger);
+      });
+    })();
+  </script>
+)}
+
+<style>
+  .contact-modal {
+    display: none;
+    margin: auto;
+    padding: 0;
+    width: min(620px, calc(100vw - 24px));
+    max-height: 92dvh;
+    border: 1px solid var(--border);
+    border-radius: var(--radius-card);
+    background: #0c1228;
+    color: var(--text);
+    box-shadow: 0 28px 64px -16px rgba(0, 0, 0, 0.72);
+    overflow: hidden;
+  }
+
+  .contact-modal[open] {
+    display: flex;
+    flex-direction: column;
+    @media (prefers-reduced-motion: no-preference) {
+      animation: modal-in 180ms ease-out;
+    }
+  }
+
+  .contact-modal::backdrop {
+    background: rgba(5, 8, 20, 0.72);
+    -webkit-backdrop-filter: blur(8px);
+    backdrop-filter: blur(8px);
+  }
+
+  @keyframes modal-in {
+    from {
+      opacity: 0;
+      transform: translateY(10px) scale(0.985);
+    }
+    to {
+      opacity: 1;
+      transform: translateY(0) scale(1);
+    }
+  }
+
+  .contact-modal [hidden] {
+    display: none !important;
+  }
+
+  .contact-modal__panel {
+    position: relative;
+    display: flex;
+    flex-direction: column;
+    max-height: 92dvh;
+    padding: var(--space-6) var(--space-8);
+    overflow-y: auto;
+  }
+
+  .contact-modal__close {
+    position: absolute;
+    top: var(--space-4);
+    right: var(--space-4);
+    width: 40px;
+    height: 40px;
+    display: grid;
+    place-items: center;
+    padding: 0;
+    border: 1px solid var(--border);
+    border-radius: var(--radius-pill);
+    background: var(--surface);
+    color: var(--muted);
+    font-size: 1.375rem;
+    line-height: 1;
+    cursor: pointer;
+    transition: color var(--transition-fast), border-color var(--transition-fast), background-color var(--transition-fast);
+  }
+
+  .contact-modal__close:hover,
+  .contact-modal__close:focus-visible {
+    color: var(--text);
+    border-color: var(--accent-bright);
+    background: var(--surface-hover);
+  }
+
+  .contact-modal__header {
+    padding-right: var(--space-12);
+    margin-bottom: var(--space-4);
+  }
+
+  .contact-modal__eyebrow {
+    margin-bottom: var(--space-2);
+  }
+
+  .contact-modal__title {
+    font-size: clamp(1.45rem, 1.2rem + 1vw, 1.85rem);
+    line-height: 1.15;
+    margin-bottom: var(--space-2);
+  }
+
+  .contact-modal__subtitle {
+    font-size: var(--text-small);
+    color: var(--muted);
+  }
+
+  .contact-modal__progress {
+    display: flex;
+    align-items: center;
+    gap: var(--space-3);
+    margin-bottom: var(--space-6);
+  }
+
+  .contact-modal__bar {
+    flex: 1;
+    height: 4px;
+    border-radius: var(--radius-pill);
+    background: color-mix(in srgb, var(--border) 60%, transparent);
+    overflow: hidden;
+  }
+
+  .contact-modal__fill {
+    display: block;
+    height: 100%;
+    width: calc(var(--progress) * 1%);
+    border-radius: var(--radius-pill);
+    background: var(--accent-bright);
+    @media (prefers-reduced-motion: no-preference) {
+      transition: width 260ms ease;
+    }
+  }
+
+  .contact-modal__step {
+    font-family: var(--font-mono);
+    font-size: 0.75rem;
+    font-weight: 600;
+    color: var(--accent-bright);
+    white-space: nowrap;
+  }
+
+  .contact-modal__step-panel {
+    display: flex;
+    flex-direction: column;
+    gap: var(--space-6);
+  }
+
+  .contact-modal__group {
+    display: flex;
+    flex-direction: column;
+    gap: var(--space-3);
+  }
+
+  .contact-modal__step-label {
+    font-family: var(--font-mono);
+    font-size: 0.75rem;
+    font-weight: 600;
+    text-transform: uppercase;
+    letter-spacing: 0.14em;
+    color: var(--accent-bright);
+  }
+
+  .contact-modal__topics {
+    display: grid;
+    grid-template-columns: repeat(2, 1fr);
+    gap: var(--space-3);
+  }
+
+  .contact-modal__topic-card {
+    width: 100%;
+    height: 100%;
+    display: flex;
+    flex-direction: column;
+    gap: var(--space-2);
+    padding: var(--space-4);
+    border: 1px solid var(--border);
+    border-radius: var(--radius-card);
+    background: var(--surface);
+    color: var(--text);
+    text-align: left;
+    cursor: pointer;
+    transition: border-color var(--transition-hover), background-color var(--transition-hover), translate var(--transition-hover);
+  }
+
+  .contact-modal__topic-card:hover {
+    border-color: var(--accent-bright);
+    background: var(--surface-hover);
+    @media (prefers-reduced-motion: no-preference) {
+      translate: 0 -2px;
+    }
+  }
+
+  .contact-modal__topic-card--selected {
+    border-color: var(--accent-bright);
+    background: color-mix(in srgb, var(--accent) 18%, var(--surface));
+  }
+
+  .contact-modal__topic-title {
+    font-size: var(--text-body);
+    font-weight: 600;
+    letter-spacing: -0.01em;
+    line-height: 1.3;
+  }
+
+  .contact-modal__topic-desc {
+    font-size: var(--text-small);
+    color: var(--muted);
+    line-height: 1.45;
+  }
+
+  .contact-modal__chips {
+    display: flex;
+    flex-wrap: wrap;
+    gap: var(--space-2);
+  }
+
+  .contact-modal__chip-button {
+    min-height: 44px;
+    padding: 0 var(--space-4);
+    border: 1px solid var(--border);
+    border-radius: var(--radius-pill);
+    background: transparent;
+    color: var(--text);
+    font-size: var(--text-small);
+    font-weight: 500;
+    cursor: pointer;
+    transition: border-color var(--transition-fast), background-color var(--transition-fast), color var(--transition-fast);
+  }
+
+  .contact-modal__chip-button:hover {
+    border-color: var(--accent-bright);
+  }
+
+  .contact-modal__chip-button--selected {
+    border-color: var(--accent-solid);
+    background: var(--accent-solid);
+    color: #ffffff;
+  }
+
+  .contact-modal__context-input {
+    display: flex;
+    flex-direction: column;
+    gap: var(--space-2);
+  }
+
+  .contact-modal__form {
+    display: flex;
+    flex-direction: column;
+    gap: var(--space-3);
+  }
+
+  .contact-modal__row {
+    display: grid;
+    grid-template-columns: repeat(2, 1fr);
+    gap: var(--space-4);
+  }
+
+  .contact-modal__field {
+    display: flex;
+    flex-direction: column;
+    gap: var(--space-2);
+  }
+
+  .contact-modal__label {
+    font-size: var(--text-small);
+    font-weight: 600;
+    color: var(--text);
+  }
+
+  .contact-modal__required {
+    color: var(--accent-bright);
+  }
+
+  .contact-modal__optional {
+    font-weight: 400;
+    color: var(--muted);
+  }
+
+  .contact-modal__input,
+  .contact-modal__textarea {
+    width: 100%;
+    min-height: 44px;
+    padding: var(--space-3) var(--space-4);
+    border: 1px solid var(--border);
+    border-radius: var(--radius-image);
+    background: var(--bg);
+    color: var(--text);
+    font-family: inherit;
+    font-size: var(--text-body);
+  }
+
+  .contact-modal__input:focus-visible,
+  .contact-modal__textarea:focus-visible {
+    outline: 2px solid var(--accent-bright);
+    outline-offset: 1px;
+    border-color: var(--accent-bright);
+  }
+
+  .contact-modal__textarea {
+    min-height: 92px;
+    resize: vertical;
+  }
+
+  .contact-modal__honeypot {
+    position: absolute;
+    left: -9999px;
+    width: 1px;
+    height: 1px;
+    opacity: 0;
+    pointer-events: none;
+  }
+
+  .contact-modal__consent {
+    display: flex;
+    align-items: flex-start;
+    gap: var(--space-3);
+    cursor: pointer;
+  }
+
+  .contact-modal__checkbox {
+    flex-shrink: 0;
+    width: 18px;
+    height: 18px;
+    margin-top: 3px;
+    accent-color: var(--accent-solid);
+  }
+
+  .contact-modal__consent-label {
+    font-size: var(--text-small);
+    color: var(--muted);
+    line-height: 1.5;
+  }
+
+  .contact-modal__error {
+    font-size: var(--text-small);
+    color: #fca5a5;
+  }
+
+  .contact-modal__actions {
+    display: flex;
+    gap: var(--space-3);
+    margin-top: var(--space-2);
+  }
+
+  .contact-modal__actions .btn {
+    flex: 1;
+    cursor: pointer;
+  }
+
+  .contact-modal__fallback-note {
+    font-size: 0.8125rem;
+    color: var(--muted);
+    text-align: center;
+  }
+
+  .contact-modal__ready {
+    align-items: center;
+    text-align: center;
+    padding-block: var(--space-4);
+  }
+
+  .contact-modal__ready-title {
+    font-size: 1.5rem;
+  }
+
+  .contact-modal__summary {
+    display: flex;
+    flex-wrap: wrap;
+    justify-content: center;
+    gap: var(--space-2);
+  }
+
+  .contact-modal__badge {
+    display: inline-flex;
+    align-items: center;
+    padding: 4px 12px;
+    border: 1px solid var(--border);
+    border-radius: var(--radius-pill);
+    background: var(--surface);
+    color: var(--muted);
+    font-family: var(--font-mono);
+    font-size: 0.75rem;
+  }
+
+  .contact-modal__badge--priority {
+    border-color: var(--accent-bright);
+    color: var(--accent-bright);
+  }
+
+  .contact-modal__badge--priority[data-priority='high'] {
+    border-color: var(--live);
+    color: var(--live);
+  }
+
+  .contact-modal__badge--priority[data-priority='medium'] {
+    border-color: var(--beta);
+    color: var(--beta);
+  }
+
+  .contact-modal__ready-hint {
+    max-width: 46ch;
+  }
+
+  .contact-modal__ready-actions {
+    width: 100%;
+    display: flex;
+    flex-direction: column;
+    gap: var(--space-3);
+  }
+
+  .contact-modal__mailto {
+    width: 100%;
+  }
+
+  .contact-modal__copy-group {
+    display: flex;
+    gap: var(--space-3);
+  }
+
+  .contact-modal__copy-group .btn {
+    flex: 1;
+    cursor: pointer;
+  }
+
+  @media (max-width: 560px) {
+    .contact-modal__panel {
+      padding: var(--space-6) var(--space-4);
+    }
+
+    .contact-modal__topics,
+    .contact-modal__row {
+      grid-template-columns: 1fr;
+    }
+
+    .contact-modal__actions,
+    .contact-modal__copy-group {
+      flex-direction: column-reverse;
+    }
+  }
+</style>
